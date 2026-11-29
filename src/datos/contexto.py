@@ -4,12 +4,14 @@
   vías, distancia al área urbana y densidad de edificaciones. Los eventos se
   reportan donde hay gente y carreteras; sin estas variables el modelo confunde
   "zona con registro" con "zona con amenaza" (sesgo citado en la propuesta).
+- Geología, desde el Servicio Geológico Colombiano (Unidades
+  Cronoestratigráficas 2023, escala 1:1.000.000): litología dominante.
 - Cobertura del suelo, desde ESA WorldCover 2021 (10 m): porcentaje de bosque,
   arbustal, pastos, cultivos, área construida y suelo desnudo, y la clase
   dominante.
 
 Uso:
-    python -m src.datos.contexto     # descarga OSM y el recorte de WorldCover
+    python -m src.datos.contexto     # descarga OSM, WorldCover y geología
 """
 
 import json
@@ -40,13 +42,28 @@ CONSULTA_OSM = """[out:json][timeout:90];
  way["building"]({s},{o},{n},{e}););
 out geom;"""
 
+GEOLOGIA_URL = ("https://services1.arcgis.com/Og2nrTKe5bptW02d/arcgis/rest/services/"
+                "Unidades_Cronoestratigr%C3%A1ficas_2023/FeatureServer/0/query")
+GEOLOGIA_LOCAL = RAIZ / "data" / "raw" / "geologia" / "sgc_unidades_crono_2023_pamplona.geojson"
+
 CLASES_WORLDCOVER = {10: "bosque", 20: "arbustal", 30: "pastos", 40: "cultivos",
                      50: "construido", 60: "desnudo", 80: "agua", 90: "humedal"}
 
 
 # ---------------------------------------------------------------- descarga
 
-def descargar():
+def descargar(forzar=False):
+    """Descarga lo que falte (OSM, WorldCover y geología). forzar=True vuelve a bajar todo."""
+    if forzar or not (CARPETA_OSM / "pamplona_osm.json").exists():
+        _descargar_osm()
+    if forzar or not WORLDCOVER_LOCAL.exists():
+        _descargar_worldcover()
+    if forzar or not GEOLOGIA_LOCAL.exists():
+        _descargar_geologia()
+    print(f"Listo: {CARPETA_OSM}, {WORLDCOVER_LOCAL}, {GEOLOGIA_LOCAL}")
+
+
+def _descargar_osm():
     CARPETA_OSM.mkdir(parents=True, exist_ok=True)
     o, s, e, n = LIMITES
     datos = urllib.parse.urlencode({"data": CONSULTA_OSM.format(s=s, o=o, n=n, e=e)}).encode()
@@ -55,6 +72,8 @@ def descargar():
     with urllib.request.urlopen(pedido, timeout=180) as r:
         (CARPETA_OSM / "pamplona_osm.json").write_bytes(r.read())
 
+
+def _descargar_worldcover():
     WORLDCOVER_LOCAL.parent.mkdir(parents=True, exist_ok=True)
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"), rasterio.open("/vsicurl/" + WORLDCOVER_URL) as src:
         ventana = from_bounds(*transform_bounds("EPSG:4326", src.crs, *LIMITES), transform=src.transform)
@@ -65,7 +84,15 @@ def descargar():
     perfil = {k: v for k, v in perfil.items() if v is not None}
     with rasterio.open(WORLDCOVER_LOCAL, "w", **perfil) as dst:
         dst.write(datos, 1)
-    print(f"OSM en {CARPETA_OSM}, WorldCover en {WORLDCOVER_LOCAL}")
+
+def _descargar_geologia():
+    GEOLOGIA_LOCAL.parent.mkdir(parents=True, exist_ok=True)
+    params = urllib.parse.urlencode({
+        "geometry": ",".join(map(str, LIMITES)), "geometryType": "esriGeometryEnvelope", "inSR": 4326,
+        "spatialRel": "esriSpatialRelIntersects", "outFields": "SimboloUC,Descripcio,Edad,UGIntegrad",
+        "outSR": 4326, "f": "geojson"})
+    with urllib.request.urlopen(f"{GEOLOGIA_URL}?{params}", timeout=120) as r:
+        GEOLOGIA_LOCAL.write_bytes(r.read())
 
 
 # ---------------------------------------------------------------- OSM
@@ -131,6 +158,33 @@ def variables_cobertura(unidades):
         fila["cobertura"] = CLASES_WORLDCOVER[dominante]
         filas.append(fila)
     return pd.DataFrame(filas, index=unidades.index)
+
+
+# ---------------------------------------------------------------- geología
+
+def grupo_litologico(simbolo: str) -> str:
+    """Agrupa los símbolos del SGC: Q = depósitos cuaternarios, -P = rocas
+    plutónicas (ígneas), -M = metamórficas, el resto sedimentarias."""
+    if simbolo.startswith("Q"):
+        return "depositos"
+    sufijo = simbolo.split("-", 1)[-1]
+    if sufijo.startswith("P") or sufijo.startswith("V"):
+        return "igneas"
+    if sufijo.startswith("M"):
+        return "metamorficas"
+    return "sedimentarias"
+
+
+def variables_geologia(unidades):
+    """Litología dominante (por área) de cada unidad."""
+    geo = gpd.read_file(GEOLOGIA_LOCAL).to_crs(CRS)
+    geo["litologia"] = geo["SimboloUC"].map(grupo_litologico)
+    cruce = gpd.overlay(geo[["litologia", "geometry"]], unidades[["id_unidad", "geometry"]])
+    cruce["area"] = cruce.area
+    dominante = (cruce.groupby(["id_unidad", "litologia"])["area"].sum().reset_index()
+                 .sort_values("area").groupby("id_unidad").last()["litologia"])
+    return pd.DataFrame({"litologia": unidades["id_unidad"].map(dominante).fillna("sin_dato")},
+                        index=unidades.index)
 
 
 if __name__ == "__main__":

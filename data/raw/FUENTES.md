@@ -15,3 +15,5 @@
 | eventos/simma_catalogo_pamplona.csv (35 eventos sin coordenadas) | SGC, SIMMA (copiado a mano) | 2026-11-29 | |
 | osm/pamplona_osm.json (vías, uso urbano, edificaciones) | OpenStreetMap, Overpass API (ODbL) | 2026-11-29 | |
 | cobertura/worldcover_2021_pamplona.tif (no se sube a Git) | ESA WorldCover 2021 v200, 10 m | 2026-11-29 | https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N06W075_Map.tif |
+| geologia/sgc_unidades_crono_2023_pamplona.geojson | SGC, Unidades Cronoestratigráficas de Colombia 2023 (ArcGIS) | 2026-11-29 | |
+| interim/chirps/ (lluvia diaria por año, no se sube a Git) | CHIRPS v3.0, UCSB | 2026-11-29 | https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/ |

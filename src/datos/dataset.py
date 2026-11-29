@@ -51,12 +51,13 @@ def construir(version="v2"):
         fuente_lluvia = "estación ISER Pamplona (valor único)"
 
     unidades["cobertura"] = "sin_dato"
-    unidades["litologia"] = "sin_dato"  # aún sin el mapa geológico del SGC
+    unidades["litologia"] = "sin_dato"  # en v2 se llena con el mapa geológico del SGC
     columnas = list(COLUMNAS)
     if version != "v1":
-        from src.datos.contexto import variables_cobertura, variables_exposicion
+        from src.datos.contexto import variables_cobertura, variables_exposicion, variables_geologia
         cobertura = variables_cobertura(unidades)
         unidades["cobertura"] = cobertura.pop("cobertura")
+        unidades["litologia"] = variables_geologia(unidades)["litologia"]
         unidades = unidades.join(variables_exposicion(unidades)).join(cobertura)
         columnas += COLUMNAS_V2
 

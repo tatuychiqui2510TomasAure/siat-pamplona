@@ -17,7 +17,7 @@ Una fila por unidad de análisis (subcuenca entre confluencias, 0,2 a 1 km² en 
 | `tc_min` | min | Tiempo de concentración de Kirpich | DEM |
 | `lluvia_max_24h_mm` | mm | Promedio de los máximos diarios anuales. En v1 es el valor de la estación IDEAM ISER Pamplona (48,4 mm), igual para todas; se reemplazará por CHIRPS por unidad | IDEAM / CHIRPS |
 | `cobertura` | — | Cobertura del suelo. En v1 es `sin_dato` | Pendiente: IGAC / Sentinel-2 |
-| `litologia` | — | Unidad geológica. En v1 es `sin_dato` | Pendiente: SGC |
+| `litologia` | — | Grupo litológico dominante (`igneas`, `metamorficas`, `sedimentarias`, `depositos`). En v1 es `sin_dato` | SGC, Unidades Cronoestratigráficas 2023 (1:1.000.000) |
 | `x`, `y` | m | Centroide en EPSG:3116 | DEM |
 | `etiqueta` | — | `Baja` (0 eventos), `Media` (1) o `Alta` (2 o más) | SIT-NORTE, puntos críticos |
 | `n_eventos` | — | Eventos de remoción en masa, inundación o avenida torrencial dentro de la unidad (columna extra, no entra al modelo) | SIT-NORTE |
