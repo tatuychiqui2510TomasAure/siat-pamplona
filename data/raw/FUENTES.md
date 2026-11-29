@@ -9,3 +9,7 @@
 | Eventos torrenciales | SIT-NORTE | | |
 | Geología | SGC | | |
 | Coberturas | IGAC / Sentinel-2 | | |
+
+| eventos/sitnorte_puntos_criticos_pamplona.geojson (164 eventos con coordenadas) | SIT-NORTE, capa REPORTE_PUNTOS_CRITICOS_SGRD_VISTA_TERCERO | 2026-11-29 | |
+| eventos/veredas_pamplona.geojson | Gobernación N. de S., capa Veredas_Pamplona | 2026-11-29 | |
+| eventos/simma_catalogo_pamplona.csv (35 eventos sin coordenadas) | SGC, SIMMA (copiado a mano) | 2026-11-29 | |
