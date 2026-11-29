@@ -1,0 +1,16 @@
+pandas
+numpy
+geopandas
+rasterio
+scikit-learn
+xgboost
+imbalanced-learn
+shap
+matplotlib
+seaborn
+joblib
+fastapi
+uvicorn
+pydantic
+pytest
+jupyter

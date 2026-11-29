@@ -1,0 +1,431 @@
+<title>SIAT-Pamplona</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: herramienta SIG de escritorio, barra lateral fija + lienzo de trabajo; el mapa es el centro y todo lo demás lo rodea */
+:root{
+  --bg:#eef1ef; --panel:#ffffff; --ink:#18231f; --muted:#5d6b66; --line:#d5ddd9;
+  --accent:#1f5f6b; --accent-soft:#dcebec; --side:#14302f; --side-ink:#d6e6e2; --side-muted:#8fb0aa;
+  --baja:#3f8f4f; --media:#c98a12; --alta:#c2402f; --baja-bg:#e2f1e4; --media-bg:#fbefd5; --alta-bg:#f8e1dd;
+  --terrain:#f4f6f1; --contour:#b9c7bd; --water:#3d7ea6;
+  --f-display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1716; --panel:#172221; --ink:#e3ece8; --muted:#97aaa4; --line:#2a3a37;
+  --accent:#6fb7c2; --accent-soft:#1d3436; --side:#0a1212; --side-ink:#d6e6e2; --side-muted:#7e9c96;
+  --baja:#6cc07b; --media:#e6ad3c; --alta:#ee7462; --baja-bg:#1b3121; --media-bg:#3a2e14; --alta-bg:#3d1f1b;
+  --terrain:#152120; --contour:#2c403c; --water:#6aa9d0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1716; --panel:#172221; --ink:#e3ece8; --muted:#97aaa4; --line:#2a3a37;
+  --accent:#6fb7c2; --accent-soft:#1d3436; --side:#0a1212; --side-ink:#d6e6e2; --side-muted:#7e9c96;
+  --baja:#6cc07b; --media:#e6ad3c; --alta:#ee7462; --baja-bg:#1b3121; --media-bg:#3a2e14; --alta-bg:#3d1f1b;
+  --terrain:#152120; --contour:#2c403c; --water:#6aa9d0; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100%}
+aside{background:var(--side);color:var(--side-ink);padding:20px 14px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand svg{flex:none}
+.brand b{font-family:var(--f-display);font-size:22px;letter-spacing:.02em;line-height:1}
+.brand small{display:block;color:var(--side-muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{color:var(--side-ink);text-decoration:none;padding:9px 10px;border-radius:6px;display:flex;gap:10px;align-items:center;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.06)}
+nav a.on{background:rgba(111,183,194,.18);color:#fff}
+nav a span.k{font-family:var(--f-mono);font-size:11px;color:var(--side-muted);width:18px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--side-muted);padding:0 6px;display:grid;gap:4px}
+.side-foot b{color:var(--side-ink);font-weight:600}
+main{min-width:0;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{font-family:var(--f-display);font-weight:600;font-size:28px;margin:0;letter-spacing:.01em;text-wrap:balance}
+.crumb{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tag-demo{white-space:nowrap;font-size:11.5px;background:var(--media-bg);color:var(--ink);border:1px solid var(--line);padding:4px 9px;border-radius:999px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 13px;border-radius:6px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn:focus-visible,nav a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.panel h2{font-family:var(--f-display);font-weight:600;font-size:18px;margin:0 0 10px;letter-spacing:.02em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-family:var(--f-display);font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.grid-map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.mapbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink);padding:6px 10px;cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chk{font-size:12.5px;display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:6px;background:var(--terrain);overflow:hidden}
+.mapwrap svg{display:block;width:100%;height:auto}
+.mc{stroke:var(--panel);stroke-width:2;cursor:pointer;transition:opacity .15s}
+.mc:hover{opacity:.82}
+.mc.sel{stroke:var(--ink);stroke-width:3}
+.mlabel{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--terrain);stroke-width:3px}
+.legend{position:absolute;left:10px;top:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px;display:grid;gap:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.scale{position:absolute;right:10px;bottom:10px;font-family:var(--f-mono);font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--accent-soft)}
+.num{font-family:var(--f-mono);font-size:12.5px;text-align:right}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.p-Baja{background:var(--baja-bg);color:var(--baja)} .p-Media{background:var(--media-bg);color:var(--media)} .p-Alta{background:var(--alta-bg);color:var(--alta)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}
+.bar>b{display:block;height:100%;background:var(--alta)}
+.note{font-size:12px;color:var(--muted)}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.hero-u{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.big-cls{font-family:var(--f-display);font-size:46px;font-weight:700;line-height:1}
+.probs{display:grid;gap:8px;margin-top:12px}
+.prow{display:grid;grid-template-columns:52px 1fr 84px;gap:8px;align-items:center;font-size:13px}
+.ptrack{height:12px;background:var(--line);border-radius:3px;overflow:hidden}
+.ptrack b{display:block;height:100%}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:14px;padding:10px;border:1px dashed var(--line);border-radius:6px;font-size:13px}
+.cmp .arrow{font-family:var(--f-mono);color:var(--muted)}
+.attrs{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.attrs div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font-size:13px;gap:8px}
+.attrs span:last-child{font-family:var(--f-mono);font-size:12.5px}
+.shap{display:grid;gap:7px}
+.srow{display:grid;grid-template-columns:170px 1fr 54px;gap:8px;align-items:center;font-size:13px}
+.strack{position:relative;height:14px}
+.strack::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.strack b{position:absolute;top:0;height:100%;border-radius:2px}
+.events{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.events li{display:grid;grid-template-columns:78px 1fr;gap:10px;font-size:13px}
+.events time{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.mod-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+tr.act td{background:var(--accent-soft)}
+.cm{display:grid;grid-template-columns:70px repeat(3,1fr);gap:4px;font-size:12.5px;text-align:center}
+.cm div{padding:10px 4px;border-radius:4px;font-family:var(--f-mono)}
+.cm .h{font-family:var(--f-body);color:var(--muted);font-size:11.5px;padding:4px}
+.imp{display:grid;gap:9px}
+.irow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;font-size:13px}
+.ibars{display:grid;gap:3px}
+.ibars b{display:block;height:7px;border-radius:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:26px;text-align:center;color:var(--muted);background:var(--terrain)}
+.drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.files{display:grid;gap:8px;margin-top:14px}
+.file{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
+.file .ic{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;font-family:var(--f-mono);font-size:10px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.file b{display:block;font-size:13px;font-family:var(--f-mono);font-weight:500;word-break:break-all}
+.file small{color:var(--muted);font-size:12px}
+.st{font-size:12px;font-weight:600}
+.st.ok{color:var(--baja)} .st.warn{color:var(--media)}
+.sl{display:grid;gap:4px;margin-bottom:12px}
+.sl label{display:flex;justify-content:space-between;font-size:13px}
+.sl label span{font-family:var(--f-mono);font-size:12.5px}
+.sl input{width:100%;accent-color:var(--accent)}
+.delta{font-family:var(--f-mono);font-size:12px}
+select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+@media (max-width:1100px){.grid-map,.ficha,.mod-grid,.two{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  nav{flex-direction:row;flex-wrap:wrap}
+  nav a span.k,.side-foot{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .attrs{grid-template-columns:1fr}
+  .srow{grid-template-columns:120px 1fr 48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <aside>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#1f5f6b"/><path d="M5 25 C10 14 14 20 18 11 S26 8 29 6" stroke="#d6e6e2" stroke-width="2" fill="none"/><path d="M5 29 C11 21 16 25 21 17 S27 14 29 13" stroke="#6fb7c2" stroke-width="1.6" fill="none"/></svg>
+      <div><b>SIAT-Pamplona</b><small>Avenidas torrenciales</small></div>
+    </div>
+    <nav id="nav">
+      <a href="#mapa" data-v="mapa"><span class="k">01</span>Mapa</a>
+      <a href="#ficha" data-v="ficha"><span class="k">02</span>Ficha de unidad</a>
+      <a href="#modelos" data-v="modelos"><span class="k">03</span>Modelos</a>
+      <a href="#datos" data-v="datos"><span class="k">04</span>Datos</a>
+      <a href="#simulador" data-v="simulador"><span class="k">05</span>Simulador</a>
+    </nav>
+    <div class="side-foot">
+      <span>Sesión: <b>Analista de riesgo</b></span>
+      <span>Modelo activo: <b>XGBoost v1.2</b></span>
+      <span>EPSG:9377 · MAGNA-SIRGAS</span>
+    </div>
+  </aside>
+
+  <main>
+    <!-- MAPA -->
+    <section id="v-mapa" data-view>
+      <div class="top">
+        <div><div class="crumb">Subcuenca Monteadentro · río Pamplonita</div><h1>Mapa de susceptibilidad</h1></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag-demo">Prototipo: clases y probabilidades ilustrativas</span><button class="btn" type="button">Exportar GeoJSON</button><button class="btn pri" type="button">Reporte PDF</button></div>
+      </div>
+      <div class="kpis" style="margin-top:16px">
+        <div class="kpi"><div class="l">Unidades evaluadas</div><div class="v">9</div><div class="s">10,75 km² en total</div></div>
+        <div class="kpi"><div class="l">Clase Alta</div><div class="v" style="color:var(--alta)">2</div><div class="s">Método manual: 0</div></div>
+        <div class="kpi"><div class="l">F1 macro (CV espacial)</div><div class="v">0,71</div><div class="s">5 particiones agrupadas</div></div>
+        <div class="kpi"><div class="l">Eventos registrados</div><div class="v">3</div><div class="s">Microcuenca La Piñuela</div></div>
+      </div>
+      <div class="grid-map" style="margin-top:16px">
+        <div class="panel">
+          <div class="mapbar">
+            <div class="seg" role="group" aria-label="Colorear por">
+              <button type="button" data-color="pred" class="on">Clase predicha</button>
+              <button type="button" data-color="manual">Método manual</button>
+              <button type="button" data-color="clu">Grupo k-means</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="lyr-drain" checked> Red de drenaje</label>
+            <label class="chk"><input type="checkbox" id="lyr-ev" checked> Eventos</label>
+          </div>
+          <div class="mapwrap">
+            <svg id="map" viewBox="0 0 640 420" role="img" aria-label="Mapa esquemático de las nueve microcuencas"></svg>
+            <div class="legend" id="legend"></div>
+            <div class="scale">Esquema · no a escala</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Prioridad por probabilidad de clase Alta</h2>
+          <table><thead><tr><th>Unidad</th><th>Clase</th><th style="width:34%">P(Alta)</th><th class="num">%</th></tr></thead><tbody id="rank"></tbody></table>
+          <p class="note" style="margin-top:10px">Haga clic en una fila o en el mapa para abrir la ficha de la unidad.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FICHA -->
+    <section id="v-ficha" data-view hidden>
+      <div class="top">
+        <div><div class="crumb" id="f-crumb">Ficha de unidad</div><h1 id="f-title">Microcuenca 2</h1></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="f-sel" aria-label="Unidad" style="width:auto"></select><button class="btn pri" type="button">Exportar ficha PDF</button></div>
+      </div>
+      <div class="ficha" style="margin-top:16px">
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="panel">
+            <div class="hero-u"><div><div class="crumb">Clase predicha</div><div class="big-cls" id="f-cls">Alta</div></div><div class="note">XGBoost v1.2<br>Predicción del 28/10/2026</div></div>
+            <div class="probs" id="f-probs"></div>
+            <div class="cmp" id="f-cmp"></div>
+          </div>
+          <div class="panel"><h2>Atributos de la unidad</h2><div class="attrs" id="f-attrs"></div><p class="note" style="margin-top:8px">Fuente: parámetros morfométricos del estudio de ponderación de Monteadentro.</p></div>
+        </div>
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="panel"><h2>¿Por qué esta clase? (valores SHAP)</h2>
+            <p class="note" style="margin:-4px 0 12px">Aporte de cada variable a la probabilidad de clase Alta. A la derecha aumenta la susceptibilidad; a la izquierda la reduce.</p>
+            <div class="shap" id="f-shap"></div></div>
+          <div class="panel"><h2>Eventos históricos asociados</h2><ul class="events" id="f-ev"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELOS -->
+    <section id="v-modelos" data-view hidden>
+      <div class="top">
+        <div><div class="crumb">Entrenamiento y evaluación</div><h1>Modelos</h1></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag-demo">Métricas ilustrativas</span><button class="btn" type="button">Activar seleccionado</button><button class="btn pri" type="button">Entrenar nuevo modelo</button></div>
+      </div>
+      <div class="mod-grid" style="margin-top:16px">
+        <div class="panel"><h2>Comparación con validación cruzada espacial</h2>
+          <table><thead><tr><th>Modelo</th><th>Versión</th><th class="num">F1 Baja</th><th class="num">F1 Media</th><th class="num">F1 Alta</th><th class="num">F1 macro</th><th class="num">AUC</th></tr></thead>
+          <tbody>
+            <tr><td>Regresión logística</td><td>v1.0</td><td class="num">0,64</td><td class="num">0,60</td><td class="num">0,50</td><td class="num">0,58</td><td class="num">0,74</td></tr>
+            <tr><td>Random Forest</td><td>v1.1</td><td class="num">0,72</td><td class="num">0,66</td><td class="num">0,66</td><td class="num">0,68</td><td class="num">0,82</td></tr>
+            <tr class="act"><td><b>XGBoost</b> <span class="pill p-Baja">activo</span></td><td>v1.2</td><td class="num">0,74</td><td class="num">0,69</td><td class="num">0,70</td><td class="num">0,71</td><td class="num">0,85</td></tr>
+          </tbody></table>
+          <p class="note" style="margin-top:10px">GroupKFold, 5 particiones por microcuenca · ponderación de clases · semilla 42</p>
+          <h2 style="margin-top:18px">Matriz de confusión · XGBoost v1.2</h2>
+          <div class="cm" id="cm"></div>
+        </div>
+        <div class="panel"><h2>Importancia aprendida vs. peso manual</h2>
+          <p class="note" style="margin:-4px 0 12px"><b style="color:var(--accent)">■</b> SHAP medio (normalizado) &nbsp; <b style="color:var(--muted)">■</b> Peso del método manual</p>
+          <div class="imp" id="imp"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATOS -->
+    <section id="v-datos" data-view hidden>
+      <div class="top"><div><div class="crumb">Carga y validación</div><h1>Datos de entrada</h1></div></div>
+      <div class="two" style="margin-top:16px">
+        <div class="panel">
+          <div class="drop"><b>Arrastre aquí sus archivos</b>GeoJSON, Shapefile (.zip), GeoTIFF o CSV · máx. 200 MB<div style="margin-top:12px"><button class="btn" type="button">Seleccionar archivos</button></div></div>
+          <div class="files">
+            <div class="file"><div class="ic">GEO</div><div><b>unidades_monteadentro.geojson</b><small>9 unidades · reproyectado a EPSG:9377</small></div><span class="st ok">Válido</span></div>
+            <div class="file"><div class="ic">TIF</div><div><b>dem_corponor_5m.tif</b><small>Resolución 5 m · 2.350 a 3.650 m s. n. m.</small></div><span class="st ok">Válido</span></div>
+            <div class="file"><div class="ic">CSV</div><div><b>eventos_sitnorte.csv</b><small>27 registros · 3 sin coordenadas</small></div><span class="st warn">Revisar</span></div>
+            <div class="file"><div class="ic">CSV</div><div><b>precip_ideam_16015020.csv</b><small>Serie diaria de 26 años · 4,1 % faltantes</small></div><span class="st ok">Válido</span></div>
+          </div>
+        </div>
+        <div class="panel"><h2>Informe de validación · eventos_sitnorte.csv</h2>
+          <table><thead><tr><th>Fila</th><th>Campo</th><th>Problema</th><th>Acción sugerida</th></tr></thead>
+          <tbody>
+            <tr><td class="num">8</td><td>lat, lon</td><td>Vacíos</td><td>Georreferenciar con la descripción del sitio</td></tr>
+            <tr><td class="num">15</td><td>lat, lon</td><td>Vacíos</td><td>Georreferenciar con la descripción del sitio</td></tr>
+            <tr><td class="num">21</td><td>lat, lon</td><td>Vacíos</td><td>Excluir del etiquetado</td></tr>
+            <tr><td class="num">4</td><td>fecha</td><td>Solo año (1942)</td><td>Aceptar con precisión anual</td></tr>
+          </tbody></table>
+          <p class="note" style="margin-top:10px">Los registros con problemas no se usan para etiquetar hasta que se corrijan. El resto de la carga ya está disponible.</p>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Descargar informe CSV</button><button class="btn pri" type="button">Etiquetar unidades</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULADOR -->
+    <section id="v-simulador" data-view hidden>
+      <div class="top"><div><div class="crumb">Análisis de escenarios</div><h1>Simulador</h1></div><span class="tag-demo">Modelo de demostración</span></div>
+      <div class="two" style="margin-top:16px">
+        <div class="panel">
+          <div class="sl"><label for="s-u">Unidad base</label><select id="s-u"></select></div>
+          <div id="sliders"></div>
+          <button class="btn" type="button" id="s-reset">Restablecer valores</button>
+        </div>
+        <div class="panel">
+          <h2>Resultado del escenario</h2>
+          <div class="hero-u"><div><div class="crumb">Clase predicha</div><div class="big-cls" id="s-cls">Media</div></div><div class="note" id="s-base"></div></div>
+          <div class="probs" id="s-probs"></div>
+          <p class="note" style="margin-top:14px">Los cambios no modifican los datos guardados. Use este análisis para evaluar, por ejemplo, el efecto de una reforestación o de un año con lluvias extremas.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Atributos reales de las 9 microcuencas (estudio de ponderación de Monteadentro).
+// pred, prob, grupo y SHAP son valores ilustrativos del prototipo.
+const U=[
+ {id:0,a:1.63,pend:40.1,rr:0.26,mel:0.89,dd:0.77,ct:0.61,lc:2.70,kc:1.38,rf:0.25,tc:14.38,sm:2.02,pred:"Media",p:[.22,.58,.20],clu:2},
+ {id:1,a:1.35,pend:45.8,rr:0.51,mel:0.81,dd:1.67,ct:0.74,lc:1.36,kc:1.44,rf:0.29,tc:6.54,sm:2.14,pred:"Media",p:[.14,.51,.35],clu:2},
+ {id:2,a:1.51,pend:47.5,rr:0.58,mel:0.98,dd:2.17,ct:0.66,lc:1.39,kc:1.41,rf:0.19,tc:6.35,sm:2.40,pred:"Alta",p:[.04,.18,.78],clu:3,name:"La Piñuela"},
+ {id:3,a:0.40,pend:39.2,rr:0.48,mel:0.25,dd:2.10,ct:2.51,lc:0.84,kc:1.62,rf:0.24,tc:4.61,sm:2.14,pred:"Baja",p:[.55,.35,.10],clu:1},
+ {id:4,a:0.45,pend:39.5,rr:0.44,mel:0.23,dd:1.80,ct:2.24,lc:0.80,kc:1.35,rf:0.43,tc:4.63,sm:2.14,pred:"Baja",p:[.61,.31,.08],clu:1},
+ {id:5,a:0.41,pend:43.7,rr:0.37,mel:0.22,dd:3.22,ct:2.43,lc:0.96,kc:1.31,rf:0.26,tc:5.68,sm:2.14,pred:"Media",p:[.30,.49,.21],clu:1,anom:true},
+ {id:6,a:1.47,pend:39.5,rr:0.31,mel:0.49,dd:1.42,ct:0.68,lc:1.30,kc:1.37,rf:0.96,tc:11.92,sm:1.96,pred:"Baja",p:[.58,.33,.09],clu:2},
+ {id:7,a:1.09,pend:58.3,rr:0.28,mel:0.63,dd:2.57,ct:0.92,lc:2.18,kc:1.37,rf:0.24,tc:11.92,sm:2.12,pred:"Alta",p:[.08,.31,.61],clu:3},
+ {id:8,a:2.42,pend:42.5,rr:0.16,mel:1.24,dd:1.24,ct:0.41,lc:5.07,kc:1.66,rf:0.25,tc:28.26,sm:2.12,pred:"Media",p:[.19,.55,.26],clu:2},
+];
+const POLY={
+ 3:"50,335 90,270 130,242 150,305",
+ 1:"150,305 130,242 170,215 260,170 250,265",
+ 2:"250,265 260,170 350,120 350,215",
+ 7:"350,215 350,120 440,80 450,165",
+ 8:"450,165 440,80 530,60 585,90 595,140 560,190 470,235",
+ 4:"50,335 150,305 160,377 120,385 70,370",
+ 5:"150,305 250,265 250,348 200,370 160,377",
+ 6:"250,265 350,215 380,285 290,330 250,348",
+ 0:"350,215 450,165 470,235 380,285",
+};
+const LAB={3:[112,292],1:[195,245],2:[300,200],7:[398,160],8:[520,130],4:[110,350],5:[200,330],6:[312,290],0:[412,228]};
+const EV=[
+ {u:2,x:292,y:222,f:"2011",t:"Creciente súbita de la quebrada La Piñuela",src:"SIT-NORTE"},
+ {u:2,x:318,y:178,f:"09/2025",t:"Remoción en masa en la ladera norte",src:"Alcaldía de Pamplona"},
+ {u:2,x:270,y:240,f:"04/2026",t:"Avenida torrencial con arrastre de material",src:"Unidad de Gestión del Riesgo"},
+];
+const SHAP={
+ 2:[["Índice de Melton",.17],["Dist. a remoción en masa",.12],["Pendiente media",.09],["Densidad de drenaje",.07],["Precip. máx. diaria",.05],["Cobertura boscosa",-.08],["Factor de forma (Rf)",-.03],["Tiempo de concentración",.02]],
+};
+function shapFor(u){ if(SHAP[u.id]) return SHAP[u.id];
+ const s=(u.p[2]-.3);
+ return [["Índice de Melton",(u.mel-.6)*.15],["Pendiente media",(u.pend-44)*.006],["Densidad de drenaje",(u.dd-1.9)*.05],["Dist. a remoción en masa",s*.2],["Precip. máx. diaria",.02],["Cobertura boscosa",-.04-(u.rf>.5?.04:0)],["Factor de forma (Rf)",(u.rf-.3)*-.08],["Tiempo de concentración",(10-u.tc)*.003]];
+}
+const W=[["Índice de Melton",.18,.24],["Pendiente media",.10,.16],["Razón de relieve",.12,.07],["Densidad de drenaje",.10,.13],["Coef. torrencialidad",.08,.05],["Gravelius (Kc)",.13,.06],["Factor de forma (Rf)",.12,.05],["Tiempo de concentración",.12,.11],["Long. cauce principal",.05,.03]];
+const COL={Baja:"var(--baja)",Media:"var(--media)",Alta:"var(--alta)"};
+const CLU=["","#7b8fa8","#8fa88f","#a8788f"];
+const nm=u=>u.name?`Microcuenca ${u.id} · ${u.name}`:`Microcuenca ${u.id}`;
+const manualCls=s=>s<=1.75?"Baja":(s<3.75?"Media":"Alta");
+const fmt=(v,d=2)=>v.toFixed(d).replace(".",",");
+let colorBy="pred", sel=2;
+
+function drawMap(){
+ const svg=document.getElementById("map");
+ const outline="50,335 90,270 170,215 260,170 350,120 440,80 530,60 585,90 595,140 560,190 470,235 380,285 290,330 200,370 120,385 70,370";
+ let h=`<defs><clipPath id="cb"><polygon points="${outline}"/></clipPath></defs>`;
+ h+=`<path d="M0,352 C20,346 35,340 50,335" stroke="var(--water)" stroke-width="4" fill="none"/><path d="M0,352 C10,380 20,400 30,420" stroke="var(--water)" stroke-width="5" fill="none" opacity=".7"/>`;
+ h+=`<text x="8" y="408" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">río Pamplonita</text>`;
+ h+=`<rect x="4" y="312" width="38" height="24" rx="3" fill="var(--line)"/><text x="6" y="305" font-size="11" fill="var(--muted)" font-family="var(--f-body)">Casco urbano</text>`;
+ for(const u of [...U].sort((a,b)=>(a.id===sel)-(b.id===sel))){
+   const c=colorBy==="pred"?COL[u.pred]:colorBy==="manual"?COL[manualCls(u.sm)]:CLU[u.clu];
+   h+=`<polygon class="mc${u.id===sel?" sel":""}" data-u="${u.id}" points="${POLY[u.id]}" fill="${c}" fill-opacity=".78"><title>${nm(u)}</title></polygon>`;
+ }
+ // curvas de nivel: contornos escalados hacia la cabecera
+ const pts=outline.split(" ").map(p=>p.split(",").map(Number));
+ let g=`<g clip-path="url(#cb)" pointer-events="none">`;
+ for(let k=1;k<9;k++){const s=1-k*.1;g+=`<polygon points="${pts.map(([x,y])=>`${(560+(x-560)*s).toFixed(1)},${(95+(y-95)*s).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--ink)" stroke-opacity=".13" stroke-width="1"/>`}
+ g+=`</g>`; h+=g;
+ if(document.getElementById("lyr-drain").checked){
+  h+=`<g pointer-events="none" stroke="var(--water)" fill="none" stroke-linecap="round"><path d="M50,335 C100,322 120,312 150,305 S220,278 250,265 S320,230 350,215 S420,180 450,165 S540,150 590,138" stroke-width="3.2"/>`+
+  [[150,305,140,255],[250,265,250,195],[350,215,345,140],[450,165,450,100],[150,305,165,360],[250,265,262,330],[350,215,372,272],[450,165,465,222],[520,150,540,85],[90,322,85,290]].map(([a,b,c,d])=>`<path d="M${a},${b} Q${(a+c)/2+8},${(b+d)/2} ${c},${d}" stroke-width="1.5" opacity=".85"/>`).join("")+`</g>`;
+ }
+ for(const u of U){const [x,y]=LAB[u.id];h+=`<text class="mlabel" x="${x}" y="${y}" text-anchor="middle">${u.id}</text>`;
+  if(colorBy==="clu"&&u.anom)h+=`<circle cx="${x+14}" cy="${y-14}" r="7" fill="var(--panel)" stroke="var(--alta)" stroke-width="2"/><text x="${x+14}" y="${y-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--alta)">!</text>`;}
+ if(document.getElementById("lyr-ev").checked) for(const e of EV) h+=`<g pointer-events="none"><circle cx="${e.x}" cy="${e.y}" r="5.5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/></g>`;
+ h+=`<g transform="translate(600,30)"><path d="M0,14 L7,-6 L14,14 L7,9 Z" fill="var(--ink)"/><text x="7" y="-10" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">N</text></g>`;
+ svg.innerHTML=h;
+ svg.querySelectorAll(".mc").forEach(p=>p.addEventListener("click",()=>openFicha(+p.dataset.u)));
+ const lg=document.getElementById("legend");
+ lg.innerHTML=colorBy==="clu"
+  ?[1,2,3].map(k=>`<div><i style="background:${CLU[k]}"></i>Grupo ${k}</div>`).join("")+`<div><b style="color:var(--alta)">!</b> Anomalía: perfil bajo con eventos</div>`
+  :["Baja","Media","Alta"].map(c=>`<div><i style="background:${COL[c]}"></i>${c}</div>`).join("")+`<div><i style="background:var(--ink);border-radius:50%"></i>Evento histórico</div>`;
+}
+function drawRank(){
+ document.getElementById("rank").innerHTML=[...U].sort((a,b)=>b.p[2]-a.p[2]).map(u=>
+  `<tr class="click" data-u="${u.id}"><td>${u.name?`${u.id} · ${u.name}`:u.id}</td><td><span class="pill p-${u.pred}">${u.pred}</span></td><td><div class="bar"><b style="width:${u.p[2]*100}%"></b></div></td><td class="num">${Math.round(u.p[2]*100)}</td></tr>`).join("");
+ document.querySelectorAll("#rank tr").forEach(r=>r.addEventListener("click",()=>openFicha(+r.dataset.u)));
+}
+function probsHTML(p,base){return ["Baja","Media","Alta"].map((c,i)=>{const d=base?Math.round((p[i]-base[i])*100):null;
+ return `<div class="prow"><span>${c}</span><div class="ptrack"><b style="width:${p[i]*100}%;background:${COL[c]}"></b></div><span class="num">${Math.round(p[i]*100)} %${d!==null&&d!==0?` <span class="delta" style="color:${d>0?"var(--alta)":"var(--baja)"}">${d>0?"+":""}${d}</span>`:""}</span></div>`}).join("")}
+function drawFicha(){
+ const u=U[sel];
+ document.getElementById("f-title").textContent=nm(u);
+ document.getElementById("f-crumb").textContent=`Ficha de unidad · ${fmt(u.a)} km²`;
+ const fc=document.getElementById("f-cls");fc.textContent=u.pred;fc.style.color=COL[u.pred];
+ document.getElementById("f-probs").innerHTML=probsHTML(u.p);
+ const mc=manualCls(u.sm);
+ document.getElementById("f-cmp").innerHTML=`<div><div class="crumb">Método manual</div><span class="pill p-${mc}">${mc}</span> <span class="num">S = ${fmt(u.sm)}</span></div><div class="arrow">→</div><div><div class="crumb">Modelo</div><span class="pill p-${u.pred}">${u.pred}</span> ${mc!==u.pred?`<span class="note">${["Baja","Media","Alta"].indexOf(u.pred)>["Baja","Media","Alta"].indexOf(mc)?"sube":"baja"} de clase</span>`:`<span class="note">coincide</span>`}</div>`;
+ const A=[["Área (km²)",fmt(u.a)],["Pendiente media (%)",fmt(u.pend,1)],["Índice de Melton",fmt(u.mel)],["Razón de relieve",fmt(u.rr)],["Densidad de drenaje",fmt(u.dd)],["Coef. torrencialidad",fmt(u.ct)],["Gravelius (Kc)",fmt(u.kc)],["Factor de forma (Rf)",fmt(u.rf)],["Long. cauce (km)",fmt(u.lc)],["Tc Kirpich (min)",fmt(u.tc)]];
+ document.getElementById("f-attrs").innerHTML=A.map(([k,v])=>`<div><span>${k}</span><span>${v}</span></div>`).join("");
+ const S=shapFor(u).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));const mx=.2;
+ document.getElementById("f-shap").innerHTML=S.map(([k,v])=>{const w=Math.min(Math.abs(v)/mx,1)*50;
+  return `<div class="srow"><span>${k}</span><div class="strack"><b style="${v>=0?`left:50%`:`left:${50-w}%`};width:${w}%;background:${v>=0?"var(--alta)":"var(--baja)"}"></b></div><span class="num">${v>=0?"+":"−"}${fmt(Math.abs(v))}</span></div>`}).join("");
+ const ev=EV.filter(e=>e.u===u.id);
+ document.getElementById("f-ev").innerHTML=ev.length?ev.map(e=>`<li><time>${e.f}</time><div>${e.t}<div class="note">${e.src}</div></div></li>`).join(""):`<li><time>—</time><div class="note">Sin eventos registrados en esta unidad.</div></li>`;
+ document.getElementById("f-sel").value=u.id;
+}
+function drawModelos(){
+ const M=[[3,1,0],[1,3,1],[0,1,3]];const L=["Baja","Media","Alta"];
+ let h=`<div class="h"></div>`+L.map(l=>`<div class="h">Pred. ${l}</div>`).join("");
+ M.forEach((r,i)=>{h+=`<div class="h" style="text-align:right">Real ${L[i]}</div>`+r.map((v,j)=>`<div style="background:${i===j?"var(--accent-soft)":"var(--terrain)"};color:${i===j?"var(--accent)":"var(--ink)"};font-weight:${i===j?600:400}">${v}</div>`).join("")});
+ document.getElementById("cm").innerHTML=h;
+ document.getElementById("imp").innerHTML=W.sort((a,b)=>b[2]-a[2]).map(([k,m,s])=>`<div class="irow"><span>${k}</span><div class="ibars"><b style="width:${s/.25*100}%;background:var(--accent)"></b><b style="width:${m/.25*100}%;background:var(--muted);opacity:.55"></b></div></div>`).join("")+`<p class="note">Con 9 unidades la matriz es solo indicativa; con la subdivisión en unidades de 0,2 a 1 km² se esperan cientos de registros.</p>`;
+}
+// Simulador: modelo logístico de juguete, solo para demostrar la interacción.
+const SL=[["pend","Pendiente media (%)",20,75,.5],["mel","Índice de Melton",.1,1.5,.01],["dd","Densidad de drenaje (km/km²)",.5,3.5,.05],["pmax","Precip. máx. diaria (mm)",40,140,1],["bos","Cobertura boscosa (%)",0,100,1]];
+let base=null,cur=null;
+function sim(v){const z=-5.6+.045*v.pend+1.9*v.mel+.35*v.dd+.018*v.pmax-.022*v.bos;const pa=1/(1+Math.exp(-z));const pb=1/(1+Math.exp(z+1.6));
+ const pm=Math.max(0,1-pa-pb);return [pb,pm,pa];}
+function loadSim(id){const u=U[id];base={pend:u.pend,mel:u.mel,dd:u.dd,pmax:92,bos:u.rf>.5?65:38};cur={...base};
+ document.getElementById("sliders").innerHTML=SL.map(([k,l,mn,mx,st])=>`<div class="sl"><label for="s-${k}">${l}<span id="o-${k}"></span></label><input type="range" id="s-${k}" min="${mn}" max="${mx}" step="${st}" value="${cur[k]}"></div>`).join("");
+ SL.forEach(([k])=>document.getElementById("s-"+k).addEventListener("input",e=>{cur[k]=+e.target.value;drawSim()}));drawSim();}
+function drawSim(){const p=sim(cur),pb=sim(base);const L=["Baja","Media","Alta"];const c=L[p.indexOf(Math.max(...p))];
+ SL.forEach(([k,,,,st])=>document.getElementById("o-"+k).textContent=fmt(cur[k],st<1?2:0));
+ const el=document.getElementById("s-cls");el.textContent=c;el.style.color=COL[c];
+ document.getElementById("s-base").innerHTML=`Escenario base: <b>${L[pb.indexOf(Math.max(...pb))]}</b><br>Diferencia en puntos porcentuales`;
+ document.getElementById("s-probs").innerHTML=probsHTML(p,pb);}
+
+function openFicha(id){sel=id;location.hash="ficha";}
+function route(){const v=(location.hash||"#mapa").slice(1);const ok=["mapa","ficha","modelos","datos","simulador"].includes(v)?v:"mapa";
+ document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.id!=="v-"+ok);
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));
+ if(ok==="mapa")drawMap(); if(ok==="ficha")drawFicha();}
+const opts=U.map(u=>`<option value="${u.id}">${nm(u)}</option>`).join("");
+document.getElementById("f-sel").innerHTML=opts;document.getElementById("s-u").innerHTML=opts;
+document.getElementById("f-sel").addEventListener("change",e=>{sel=+e.target.value;drawFicha()});
+document.getElementById("s-u").addEventListener("change",e=>loadSim(+e.target.value));
+document.getElementById("s-reset").addEventListener("click",()=>loadSim(+document.getElementById("s-u").value));
+document.querySelectorAll("[data-color]").forEach(b=>b.addEventListener("click",()=>{colorBy=b.dataset.color;document.querySelectorAll("[data-color]").forEach(x=>x.classList.toggle("on",x===b));drawMap()}));
+["lyr-drain","lyr-ev"].forEach(i=>document.getElementById(i).addEventListener("change",drawMap));
+drawRank();drawModelos();document.getElementById("s-u").value=1;loadSim(1);
+window.addEventListener("hashchange",route);route();
+</script>
