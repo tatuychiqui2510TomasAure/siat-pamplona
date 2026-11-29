@@ -17,3 +17,6 @@
 | cobertura/worldcover_2021_pamplona.tif (no se sube a Git) | ESA WorldCover 2021 v200, 10 m | 2026-11-29 | https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N06W075_Map.tif |
 | geologia/sgc_unidades_crono_2023_pamplona.geojson | SGC, Unidades Cronoestratigráficas de Colombia 2023 (ArcGIS) | 2026-11-29 | |
 | interim/chirps/ (lluvia diaria por año, no se sube a Git) | CHIRPS v3.0, UCSB | 2026-11-29 | https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/ |
+| precipitacion/dhime_estaciones_1999_2026.csv (ISER Pamplona, La Caldera, Cácota, Silos) | IDEAM, DHIME | 2026-11-29 | |
+| eventos/simma_pamplona_fechas.txt (60 eventos con fecha, sin coordenadas) | SGC, SIMMA | 2026-11-29 | |
+| eventos/desinventar_resumen_*.xls (solo totales, no se usan) | DesInventar | 2026-11-29 | |
