@@ -25,39 +25,17 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from xgboost import XGBClassifier
 
+from src.modelo.clasificadores import XGBConClases
 from src.modelo.evaluar import metricas
 from src.modelo.variables import (
-    CLASES, COLUMNA_ETIQUETA, COLUMNA_GRUPO, VARIABLES, VARIABLES_CATEGORICAS, VARIABLES_NUMERICAS,
+    CLASES, COLUMNA_ETIQUETA, COLUMNA_GRUPO, VARIABLES_CATEGORICAS, VARIABLES_NUMERICAS,
+    VARIABLES_NUMERICAS_V2,
 )
 
 SEMILLA = 42
 ALGORITMOS = ["regresion_logistica", "random_forest", "xgboost"]
 RAIZ = Path(__file__).resolve().parents[2]
-
-
-class XGBConClases(XGBClassifier):
-    """XGBoost exige clases 0..k-1 consecutivas. Si en una partición falta una
-    clase (por ejemplo, no hay unidades Media), se recodifican al entrenar y se
-    devuelven los códigos originales en classes_ y predict."""
-
-    def fit(self, X, y, **kwargs):
-        self.clases_originales_ = np.unique(y)
-        y = np.searchsorted(self.clases_originales_, y)
-        super().fit(X, y, **kwargs)
-        return self
-
-    @property
-    def classes_(self):
-        return self.clases_originales_
-
-    @classes_.setter
-    def classes_(self, valor):
-        pass  # XGBoost intenta fijarlo al entrenar; se conserva el original
-
-    def predict(self, X, **kwargs):
-        return self.clases_originales_[np.asarray(super().predict(X, **kwargs)).astype(int)]
 
 
 def _clasificador(algoritmo: str):
@@ -75,12 +53,20 @@ def _clasificador(algoritmo: str):
     raise ValueError(f"Algoritmo desconocido: {algoritmo}. Opciones: {ALGORITMOS}")
 
 
-def construir_pipeline(algoritmo: str, y_entrenamiento=None) -> Pipeline:
+def variables_de(df: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """Numéricas y categóricas que usa el modelo: las del contrato más las de
+    dataset_v2 que estén presentes."""
+    numericas = VARIABLES_NUMERICAS + [c for c in VARIABLES_NUMERICAS_V2 if c in df.columns]
+    return numericas, VARIABLES_CATEGORICAS
+
+
+def construir_pipeline(algoritmo: str, y_entrenamiento=None, numericas=VARIABLES_NUMERICAS,
+                       categoricas=VARIABLES_CATEGORICAS) -> Pipeline:
     """Preprocesamiento + SMOTE (si hay suficientes ejemplos) + clasificador."""
     escalar = algoritmo == "regresion_logistica"  # los árboles no necesitan escalar
     preprocesar = ColumnTransformer([
-        ("num", StandardScaler() if escalar else "passthrough", VARIABLES_NUMERICAS),
-        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), VARIABLES_CATEGORICAS),
+        ("num", StandardScaler() if escalar else "passthrough", numericas),
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categoricas),
     ])
     pasos = [("preprocesar", preprocesar)]
 
@@ -113,14 +99,18 @@ def _probabilidades_completas(pipeline, X) -> np.ndarray:
 
 
 def _ajustar(algoritmo, X, y):
-    return construir_pipeline(algoritmo, y).fit(X, y)
+    numericas, categoricas = variables_de(X)
+    modelo = construir_pipeline(algoritmo, y, numericas, categoricas).fit(X, y)
+    modelo.variables_siat = numericas + categoricas  # predecir() las lee de aquí
+    return modelo
 
 
 def validar(df: pd.DataFrame, algoritmo: str, n_particiones: int = 5) -> dict:
     """Validación cruzada espacial: devuelve métricas sobre las predicciones
     fuera de partición (cada unidad se predice con un modelo que no vio su
     microcuenca)."""
-    X, y = df[VARIABLES], codificar_etiquetas(df[COLUMNA_ETIQUETA])
+    numericas, categoricas = variables_de(df)
+    X, y = df[numericas + categoricas], codificar_etiquetas(df[COLUMNA_ETIQUETA])
     grupos = df[COLUMNA_GRUPO]
     n = min(n_particiones, grupos.nunique())
     if n < 2:
@@ -146,7 +136,9 @@ def entrenar(ruta_dataset="data/processed/dataset_v1.csv", algoritmo="auto",
     if not ruta_dataset.is_absolute():
         ruta_dataset = RAIZ / ruta_dataset
     df = pd.read_csv(ruta_dataset)
-    faltan = set(VARIABLES + [COLUMNA_GRUPO, COLUMNA_ETIQUETA]) - set(df.columns)
+    numericas, categoricas = variables_de(df)
+    variables = numericas + categoricas
+    faltan = set(variables + [COLUMNA_GRUPO, COLUMNA_ETIQUETA]) - set(df.columns)
     if faltan:
         raise ValueError(f"Faltan columnas en el dataset: {sorted(faltan)}")
 
@@ -155,17 +147,17 @@ def entrenar(ruta_dataset="data/processed/dataset_v1.csv", algoritmo="auto",
     # Mayor F1 macro; en empate, mayor recall de la clase Alta
     mejor = max(candidatos, key=lambda a: (comparacion[a]["f1_macro"], comparacion[a]["recall_alta"]))
 
-    modelo = _ajustar(mejor, df[VARIABLES], codificar_etiquetas(df[COLUMNA_ETIQUETA]))
+    modelo = _ajustar(mejor, df[variables], codificar_etiquetas(df[COLUMNA_ETIQUETA]))
     metadata = {
         "version": version,
         "algoritmo": mejor,
         "fecha": datetime.now().isoformat(timespec="seconds"),
         "dataset": ruta_dataset.name,
         "n_unidades": len(df),
-        "variables": VARIABLES,
+        "variables": variables,
         "clases": CLASES,
         "metricas": comparacion[mejor],
-        "comparacion": {a: {k: m[k] for k in ("f1_macro", "auc", "recall_alta")} for a, m in comparacion.items()},
+        "comparacion": {a: {k: m[k] for k in ("f1_macro", "auc", "recall_alta", "auc_evento")} for a, m in comparacion.items()},
     }
 
     salida = Path(carpeta_salida)

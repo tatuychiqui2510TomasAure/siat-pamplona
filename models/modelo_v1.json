@@ -1,7 +1,7 @@
 {
   "version": "v1",
   "algoritmo": "xgboost",
-  "fecha": "2026-11-29T11:51:52",
+  "fecha": "2026-11-29T13:17:40",
   "dataset": "dataset_v1.csv",
   "n_unidades": 160,
   "variables": [
@@ -24,6 +24,7 @@
     "Alta"
   ],
   "metricas": {
+    "auc_evento": 0.5838101292646747,
     "f1_macro": 0.4202609994156729,
     "f1_por_clase": {
       "Baja": 0.7391304347826086,
@@ -62,17 +63,20 @@
     "regresion_logistica": {
       "f1_macro": 0.36091913284895744,
       "auc": 0.6558265935155031,
-      "recall_alta": 0.4117647058823529
+      "recall_alta": 0.4117647058823529,
+      "auc_evento": 0.6904005085823268
     },
     "random_forest": {
       "f1_macro": 0.37336160174084587,
       "auc": 0.6239263849122021,
-      "recall_alta": 0.23529411764705882
+      "recall_alta": 0.23529411764705882,
+      "auc_evento": 0.6077558804831532
     },
     "xgboost": {
       "f1_macro": 0.4202609994156729,
       "auc": 0.6136626490613936,
-      "recall_alta": 0.23529411764705882
+      "recall_alta": 0.23529411764705882,
+      "auc_evento": 0.5838101292646747
     }
   }
 }

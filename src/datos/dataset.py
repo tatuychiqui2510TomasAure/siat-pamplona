@@ -1,10 +1,13 @@
-"""Área 1: arma data/processed/dataset_v1.csv según docs/CONTRATOS.md.
+"""Área 1: arma data/processed/dataset_v1.csv y dataset_v2.csv según docs/CONTRATOS.md.
+
+v2 agrega al final variables de terreno, exposición (OpenStreetMap) y
+cobertura (ESA WorldCover), y llena `cobertura` con la clase dominante.
 
 Une las unidades del DEM (data/interim/unidades_v0.geojson), la lluvia y las
 etiquetas de los eventos de SIT-NORTE.
 
 Uso:
-    python -m src.datos.dataset
+    python -m src.datos.dataset          # v1 y v2
 """
 
 from pathlib import Path
@@ -17,7 +20,7 @@ from src.datos.eventos import cargar_eventos, etiquetar
 RAIZ = Path(__file__).resolve().parents[2]
 UNIDADES = RAIZ / "data" / "interim" / "unidades_v0.geojson"
 CHIRPS = RAIZ / "data" / "interim" / "chirps_pamplona.npz"
-SALIDA = RAIZ / "data" / "processed" / "dataset_v1.csv"
+CARPETA = RAIZ / "data" / "processed"
 
 # Promedio de los máximos diarios anuales en la estación IDEAM ISER Pamplona
 # (16015020), serie 1997-2026. Se usa mientras no esté la lluvia de CHIRPS;
@@ -29,7 +32,13 @@ COLUMNAS = ["id_unidad", "id_microcuenca", "area_km2", "perimetro_km", "pendient
             "cobertura", "litologia", "x", "y", "etiqueta"]
 
 
-def construir(salida=SALIDA):
+COLUMNAS_V2 = ["pendiente_p90_pct", "pct_ladera_fuerte", "dist_via_m", "dist_via_principal_m",
+               "densidad_vias_km_km2", "dist_urbano_m", "edificaciones_km2",
+               "pct_bosque", "pct_pastos", "pct_cultivos", "pct_construido"]
+
+
+def construir(version="v2"):
+    salida = CARPETA / f"dataset_{version}.csv"
     unidades = gpd.read_file(UNIDADES).to_crs("EPSG:3116")
     unidades = unidades.drop(columns=["n_eventos"], errors="ignore")
 
@@ -41,12 +50,18 @@ def construir(salida=SALIDA):
         unidades["lluvia_max_24h_mm"] = LLUVIA_MAX_24H_ESTACION_MM
         fuente_lluvia = "estación ISER Pamplona (valor único)"
 
-    # Aún sin capas de cobertura (IGAC/Sentinel-2) ni geología (SGC)
     unidades["cobertura"] = "sin_dato"
-    unidades["litologia"] = "sin_dato"
+    unidades["litologia"] = "sin_dato"  # aún sin el mapa geológico del SGC
+    columnas = list(COLUMNAS)
+    if version != "v1":
+        from src.datos.contexto import variables_cobertura, variables_exposicion
+        cobertura = variables_cobertura(unidades)
+        unidades["cobertura"] = cobertura.pop("cobertura")
+        unidades = unidades.join(variables_exposicion(unidades)).join(cobertura)
+        columnas += COLUMNAS_V2
 
     unidades = unidades.join(etiquetar(unidades, cargar_eventos()))
-    dataset = pd.DataFrame(unidades[COLUMNAS + ["n_eventos", "en_monteadentro"]])
+    dataset = pd.DataFrame(unidades[columnas + ["n_eventos", "en_monteadentro"]])
     num = dataset.select_dtypes("number").columns.drop(["id_microcuenca", "n_eventos"])
     dataset[num] = dataset[num].round(4)
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -57,4 +72,5 @@ def construir(salida=SALIDA):
 
 
 if __name__ == "__main__":
-    construir()
+    construir("v1")
+    construir("v2")

@@ -18,11 +18,12 @@ def predecir(modelo, filas) -> list[dict]:
     {"id_unidad": ..., "clase": "Alta", "probabilidades": {"Baja": 0.1, "Media": 0.2, "Alta": 0.7}}
     """
     filas = pd.DataFrame(filas)
-    faltan = set(VARIABLES) - set(filas.columns)
+    variables = getattr(modelo, "variables_siat", VARIABLES)
+    faltan = set(variables) - set(filas.columns)
     if faltan:
         raise ValueError(f"Faltan variables: {sorted(faltan)}")
 
-    p = modelo.predict_proba(filas[VARIABLES])
+    p = modelo.predict_proba(filas[variables])
     probabilidades = np.zeros((len(filas), len(CLASES)))
     probabilidades[:, modelo.classes_] = p
 

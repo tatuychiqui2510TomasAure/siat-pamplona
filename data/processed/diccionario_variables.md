@@ -27,3 +27,20 @@ Notas:
 - Las etiquetas salen de eventos observados, no del método de ponderación manual (evita circularidad).
 - Sesgo conocido: los eventos se concentran en el casco urbano, donde se reporta más.
 - Distribución v1: 121 Baja, 22 Media, 17 Alta.
+
+## Columnas que agrega `dataset_v2.csv` (al final)
+
+En v2 la columna `cobertura` deja de ser `sin_dato` y toma la clase dominante de ESA WorldCover (`bosque`, `pastos` o `construido`).
+
+| Columna | Unidad | Descripción | Fuente |
+|---|---|---|---|
+| `pendiente_p90_pct` | % | Pendiente del 10 % más empinado de la unidad | DEM |
+| `pct_ladera_fuerte` | % | Porcentaje del área con pendiente mayor a 60 % | DEM |
+| `dist_via_m` | m | Distancia del centroide a la vía más cercana | OpenStreetMap |
+| `dist_via_principal_m` | m | Distancia a vía primaria, secundaria o terciaria | OpenStreetMap |
+| `densidad_vias_km_km2` | km/km² | Longitud de vías dentro de la unidad / área | OpenStreetMap |
+| `dist_urbano_m` | m | Distancia a uso residencial/comercial o edificaciones | OpenStreetMap |
+| `edificaciones_km2` | 1/km² | Edificaciones mapeadas por km² | OpenStreetMap |
+| `pct_bosque`, `pct_pastos`, `pct_cultivos`, `pct_construido` | % | Porcentaje del área de cada cobertura | ESA WorldCover 2021, 10 m |
+
+Las variables de exposición no explican por qué ocurre un evento: explican dónde se **reporta**. Se incluyen para que el modelo no confunda "zona con registro" con "zona con amenaza".

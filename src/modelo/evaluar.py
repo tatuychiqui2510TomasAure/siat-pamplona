@@ -27,7 +27,14 @@ def metricas(y_real, y_pred, probabilidades) -> dict:
         else:
             auc = float(roc_auc_score(y_real, p, multi_class="ovr", labels=presentes))
 
+    # Versión binaria (evento sí/no): P(Media) + P(Alta) frente a Baja
+    evento = y_real > 0
+    auc_evento = None
+    if 0 < evento.sum() < len(evento):
+        auc_evento = float(roc_auc_score(evento, np.asarray(probabilidades)[:, 1:].sum(axis=1)))
+
     return {
+        "auc_evento": auc_evento,
         "f1_macro": float(f1_score(y_real, y_pred, labels=presentes, average="macro", zero_division=0)),
         "f1_por_clase": {c: float(v) for c, v in zip(CLASES, f1_clase)},
         "recall_alta": float(recall[CLASES.index("Alta")]),

@@ -13,3 +13,5 @@
 | eventos/sitnorte_puntos_criticos_pamplona.geojson (164 eventos con coordenadas) | SIT-NORTE, capa REPORTE_PUNTOS_CRITICOS_SGRD_VISTA_TERCERO | 2026-11-29 | |
 | eventos/veredas_pamplona.geojson | Gobernación N. de S., capa Veredas_Pamplona | 2026-11-29 | |
 | eventos/simma_catalogo_pamplona.csv (35 eventos sin coordenadas) | SGC, SIMMA (copiado a mano) | 2026-11-29 | |
+| osm/pamplona_osm.json (vías, uso urbano, edificaciones) | OpenStreetMap, Overpass API (ODbL) | 2026-11-29 | |
+| cobertura/worldcover_2021_pamplona.tif (no se sube a Git) | ESA WorldCover 2021 v200, 10 m | 2026-11-29 | https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N06W075_Map.tif |

@@ -83,3 +83,14 @@ def test_predecir_falta_variable(tmp_path):
     modelo = cargar_modelo(tmp_path / "modelo_t.joblib")
     with pytest.raises(ValueError, match="Faltan variables"):
         predecir(modelo, dataset_ensayo(n=2).drop(columns=["melton"]))
+
+
+def test_modelo_xgboost_se_carga_desde_otro_proceso(tmp_path):
+    """El .joblib debe abrirse sin depender de cómo se ejecutó el entrenamiento."""
+    import subprocess
+    import sys
+    ruta = tmp_path / "d.csv"
+    dataset_ensayo().to_csv(ruta, index=False)
+    entrenar(ruta, algoritmo="xgboost", carpeta_salida=tmp_path, version="x")
+    codigo = f"from src.modelo.predecir import cargar_modelo; cargar_modelo(r'{tmp_path / 'modelo_x.joblib'}')"
+    assert subprocess.run([sys.executable, "-c", codigo]).returncode == 0
