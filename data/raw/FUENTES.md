@@ -20,3 +20,5 @@
 | precipitacion/dhime_estaciones_1999_2026.csv (ISER Pamplona, La Caldera, Cácota, Silos) | IDEAM, DHIME | 2026-11-29 | |
 | eventos/simma_pamplona_fechas.txt (60 eventos con fecha, sin coordenadas) | SGC, SIMMA | 2026-11-29 | |
 | eventos/desinventar_resumen_*.xls (solo totales, no se usan) | DesInventar | 2026-11-29 | |
+| eventos/desinventar_pamplona.txt (47 registros con fecha, 1927-2017) | DesInventar | 2026-11-29 | |
+| eventos/sgc_inventario_movimientos_masa.geojson (37 movimientos con coordenadas, sin fecha) | SGC, Inventario_de_movimientos_en_masa (ArcGIS) | 2026-11-29 | |

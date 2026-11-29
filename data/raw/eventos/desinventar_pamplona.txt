@@ -1,0 +1,63 @@
+Serial 	Evento 	Departamento 	Municipio 	 	Fecha 	Lugar 	Muertos 	Heridos 	Desaparecidos 	Viviendas Destruídas 	Viviendas Afectadas 	Damnificados 	Afectados 	Reubicados 	Evacuados 	Pérdidas $USD 	Pérdidas $Local 	Centros Educativos 	Centros Médicos 	Daños cultivos Ha 	Ganado 	Daños en vías Mts 	Número GLIDE 	Observaciones
+UNGRD-2016-0165	FLOOD	 Norte de Santander	 Pamplona	 	2016/04/30	  	 	 	 	 	6	 	22	 	 	0	0	 	 	 	0	 	 	CDGRD NTE DE SANTADER INFORMA: FUENTES LLUVIAS E INUNDACIONES EN EL CENTRO DE LA CIUDAD. EL RÍO PAMPLONITA QUE CRUZA LA CIUDAD AUMENTO SU NIVEL; [...] 
+UNGRD-2012-0170
+*
+FLOOD	 Norte de Santander	 Pamplona	 	2012/06/13	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0	 	 	MATERIALES PARA REPARACION DE VIVIENDAS E INFRAESTRUCTURA 
+UNGRD-2012-0090
+*
+FLOOD	 Norte de Santander	 Pamplona	 	2012/04/02	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0	 	 	APOYO DEL FNC MEDIANTE GIRO DIRECTO AL CLOPAD PARA LA REPARACION DEL CENTRO SAN VICENTE DE PAUL; AFECTADO POR LA TEMPORADA 2 1 - 2 11; 
+DGR-2011-00740	FLOOD	 Norte de Santander	 Pamplona	 	2011/04/22	 BARRIO LA ALMEIDA Y EL CENTRO. 	 	 	 	 	240	 	1200	 	 	0	0	 	 	 	0	 	 	 
+DGR-2010-00341	FLOOD	 Norte de Santander	 Pamplona	 	2010/04/11	 BARRIOS SIMON BOLIVAR; 	 	 	 	 	10	 	50	 	 	0	0	 	 	 	0	 	 	REPORTE DEL CREPAD. 
+DGR-2008-00951	FLOOD	 Norte de Santander	 Pamplona	 	2008/10/13	  	 	 	 	 	31	 	155	 	 	0	0	 	 	 	0	 	 	 
+1981-0287	FLOOD	 Norte de Santander	 Pamplona	 	1981/05/10	  	 	 	 	 		 	 	 	 	0	0	 	 	 	0		 	El río Pamplonita se desbordó anoche en la salida de Pamplona y se llevó partde de una calle y puso en peligro 10 casas y una estación de gasolina.La [...] 
+1971-0745	FLOOD	 Norte de Santander	 Pamplona	 	1971/06/14	 Altogrande. 	 	 	 	4	 	 	 	 		0	1050000	 	 	 	0		 	Cuantiosas pérdidas por más de un millón de pesos ha causado el crudo invierno que azota a este municipio desde hace varios meses. El desbordamiento [...] 
+2006-0781	FLOOD	 Norte de Santander	 Pamplona	 	2006/10/22	  	 	 	 	 	5	 	25	 	 	0	0	 	 	 	0	 	 	DESBORDAMIENTO DEL RIO PAMPLONITA. REPORTE DE DEFENSA CIVIL. 
+2006-0358	FLOOD	 Norte de Santander	 Pamplona	 	2006/05/09	  	 	 	 	1	 	 	55	 	 	0	0	 	 	 	0	 	 	VEREDA EL ROSAL MONTEADENTRO CERRO ORIENTE LAUREANO GOMEZ BARRIOS JURADO SANTA MARTA TINTO REDONDO JUAN 23 EL RPOGRESO. 
+1996-0962	FLOOD	 Norte de Santander	 Pamplona	 	1996/11/20	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	Están afectadas las vías Cucuta - Pamplona y el carreteable del corregimiento San Francisco el trafico era restringido en el km 20 en el sitio La [...] 
+1990-0271	FLOOD	 Norte de Santander	 Pamplona	 	1990/10/18	  	 	5	 	55	 	35000		 	1500	0	1000000000		 	 	0		 	REONAD:4 Vd. escuela carcel.BDOD-60740(1990-10-18):EL TIEMPO:55 Vd. 5 heridos y 1000000000 pesos en pérdidas.Según el Comandante de Bomberos la [...] 
+1989-0156	FLOOD	 Norte de Santander	 Pamplona	 	1989/06/03	  	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	La otra via que comuunica con pamplona y Bucaramanga presenta igualmente serios inconvenientes por las crecientes del rio Tigre y otros afluentes [...] 
+
+
+
+
+Serial 	Evento 	Departamento 	Municipio 	 	Fecha 	Lugar 	Muertos 	Heridos 	Desaparecidos 	Viviendas Destruídas 	Viviendas Afectadas 	Damnificados 	Afectados 	Reubicados 	Evacuados 	Pérdidas $USD 	Pérdidas $Local 	Centros Educativos 	Centros Médicos 	Daños cultivos Ha 	Ganado 	Daños en vías Mts 	Número GLIDE 	Observaciones
+UNGRD-2016-0328	LANDSLIDE	 Norte de Santander	 Pamplona	 	2016/11/20	 Vía de Pamplona a Bucaramanga; Km 18 + 460 	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	CDGRD DE NORTE DE SANTANDER; INFORMA; SE PRESENTA; DESLIZAMIENTO EN LA VÍA QUE DE PAMPLONA CONDUCE A BUCARAMANGA. EL DESLIZAMIENTO SE ENCUENTRA EN [...] 
+UNGRD-2017-0128	LANDSLIDE	 Norte de Santander	 Pamplona	 	2017/05/03	  	1	1	 	 	1	 	5	 	 	0	0	 	 	 	0	 	 	CDGRD N. SANTANDER REPORTA DESLIZAMIENTO EN EL MUNICIPIO DE PAMPLONA ZONA URBANA; 1 VIVIENDA AVERIADA; 2 PERSONA ATRAPADA; ATIENDE CMGRD 10:45 HORAS [...] 
+UNGRD-2015-0197	LANDSLIDE	 Norte de Santander	 Pamplona	 	2015/07/20	 NEGAVITA Y MORALITOS 	 	1	 	 	 	 	1	 	 	0	0	 	 	 	0		 	CDGRD REPORTA VÍA CUCUTA - PAMPLONA ENTRE LOS SITIOS NEGAVITA Y MORALITOS SE REGISTRO UN DESLIZAMIENTO; DEJANDO UN HERIDO; ESTO SUCEDIÓ AYER; LA VÍA [...] 
+UNGRD-2012-0125	LANDSLIDE	 Norte de Santander	 Pamplona	 	2012/04/22	  	 	 	 	5	 	25	25	 	 	0	0	 	 	 	0	 	 	DEBIDO A LAS LLUVIAS EL MUNICIPIO DE PAMPLONA PRESENTA PROBLEMA EN ALCANTARILLADO; SE EVACUARON 5 FAMILIAS POR DESTRUCCIÓN EN SUS VIVIENDAS Y HAY 3 [...] 
+DGR-2011-00702	LANDSLIDE	 Norte de Santander	 Pamplona	 	2011/04/21	 BARRIO EL CAMELLON. 	 	 	 	 	30	 	150	 	 	0	0	 	 	 	0	 	 	 
+DGR-2011-00336	LANDSLIDE	 Norte de Santander	 Pamplona	 	2011/03/23	  	1	 	 	 	 	 	 	 	 	0	0	 	 	 	0	 	 	 
+DGR-2011-00152	LANDSLIDE	 Norte de Santander	 Pamplona	 	2011/03/03	 SECTOR PRESIDENTE; 	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	AFECTADA VIA CENTRAL NORTE TAPONADA EN LOS SECTORES BOGOTÁ - PAMPLONA Y CHITAGA - PRESIDENTE. REPORTE DEL CREPAD 
+1982-0254	LANDSLIDE	 Norte de Santander	 Pamplona	 	1982/05/03	 Via Cucuta - Pamplona 	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	Viajeros provenientes de Bucaramanga dieron cuenta de que a la altura de La Laguna entre aquella ciudad y Pamplona se produjo un derrumbe de [...] 
+1982-0202	LANDSLIDE	 Norte de Santander	 Pamplona	 	1982/04/22	 Vía Saravena- Pamplona sitio Canoas 	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	El Ministerio de Obras Públicas informo que ocho vías menores se encuentran interrumpidas como consecuecia del crudo invierno que azota el país  [...] 
+1981-0279	LANDSLIDE	 Norte de Santander	 Pamplona	 	1981/05/09	 Carretera Pamplona - San Lorenzo (Pamplonita) 	 	 	 	 	 	 		 	 	0	0	 	 	 	0	100	 	Un segundo tramo de la carretera entre Pamplona y San Lorenzo se derrumbó anoche en una extensión de 100 mts afectando así al comercio por los [...] 
+1981-0273	LANDSLIDE	 Norte de Santander	 Pamplona	 	1981/05/08	 B. Chichira  	9	1	 	5	7	 	 	 	100	0	0	 	 	 	0	 	 	ING.-BDOD 1981-5-15: 12 muertos 120 afectados 4 Vd. EL TIEMPO: Hacia las 11 de la noche de ayer en el barrio Chichira se registró un despr [...] 
+1981-0260	LANDSLIDE	 Norte de Santander	 Pamplona	 	1981/05/07	 San Lorenzo via Pamplona y Cúcuta 	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	En la hoya del río Pamplonita se registró ayer una intensa y continuada lluvia que provocó el derrumbe de la banca entre Pamplona y Cúcuta sitio San [...] 
+1980-0014	LANDSLIDE	 Norte de Santander	 Pamplona	 	1980/01/22	 Barrio el progreso 	2	 	 	 	1	 	 	 	 	0	0	 	 	 	0	 	 	2 personas perdieron la vida al producirse un deslizamiento de tierra en el barrio el progreso de pamplona en momentos en que caia una fuerte lluvia. 
+1979-0389	LANDSLIDE	 Norte de Santander	 Pamplona	 	1979/11/13	 Carretera Saravena (Arauca)-Pamplona 	 	 	 	 	 			 	 	0	0	 	 	 	0		 	Tres derrumbes se han producido en los últimos ocho días en las vías del departamento pero la situación no es grave. Saravena rica región [...] 
+1972-0220	LANDSLIDE	 Norte de Santander	 Pamplona	 	1972/05/03	 Km 106 	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	Bucaramanga-Pamplona en Santander transito interrumpido por grandes derrumbes ocurridos en las ultimas horas a la altura del Km 106 
+1971-1118	LANDSLIDE	 Norte de Santander	 Pamplona	 	1971/11/22	 Via Pamplona-Bucaramanga 	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	Pamplona. Prolongadas interrupciones del trafico entre esta ciudad y Bucaramanga se producen casi a diario debido a los continuos derrumbes en el [...] 
+1950-0171	LANDSLIDE	 Norte de Santander	 Pamplona	 	1950/12/02	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+1943-0019	LANDSLIDE	 Norte de Santander	 Pamplona	 	1943/05/04	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+1939-0046	LANDSLIDE	 Norte de Santander	 Pamplona	 	1939/11/21	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+1927-0011	LANDSLIDE	 Norte de Santander	 Pamplona	 	1927/11/27	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+2003-0580	LANDSLIDE	 Norte de Santander	 Pamplona	 	2003/12/10	  	1	 	 	 	38	 	152	 	 	0	0	 	 	 	0	 	 	CACO URBANO SECTOR RURAL1985100 total apoyo fnc 
+1999-0441	LANDSLIDE	 Norte de Santander	 Pamplona	 	1999/04/20	 BARRIO PUENTE ANGOSTO. 	2	1	 	4	 	 	86	 	 	0	0	 	 	 	0	 	 	EXISTEN OTRAS 60 FAMILIAS EN RIESGO.EN LOS BARRIOS CHICHIRA JURADO Y SANTA MARTA. APOYADO. 
+1997-0012	LANDSLIDE	 Norte de Santander	 Pamplona	 	1997/01/03	 5 Bs. 	 	 	 	20	50	 	500	 	 	0	0	 	 	 	0	 	 	 
+1996-0981	LANDSLIDE	 Norte de Santander	 Pamplona	 	1996/12/06	  	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	El instituto nacional de vías indicó que el transito de vehículos de Bucaramanga a Cucuta se encuentra restringido por los derrumbes en el sector de [...] 
+1996-0953	LANDSLIDE	 Norte de Santander	 Pamplona	 	1996/11/18	 5 Bs. 	 	 	 	20	50	 	 	 	 	0	0	 	 	 	0	 	 	 
+1996-0900	LANDSLIDE	 Norte de Santander	 Pamplona	 	1996/10/22	 Via Pamplona - Chinacota 	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	En la vías más afectadas Chiquita - Pamplona hubo tres derrumbes la situación es igual en Puente Lopez sobre la carretera central de norte lo que [...] 
+1994-0589	LANDSLIDE	 Norte de Santander	 Pamplona	 	1994/10/03	 Carretera  	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	La carretera Cúcuta-Pamplona se encuentra en servicio por un sólo carríl debido a los deslizamientos. 
+1992-0114	LANDSLIDE	 Norte de Santander	 Pamplona	 	1992/09/24	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	Los intensos aguaceros de los últimos días generaron varios deslizamientos de tierra en el km 120 de la vía Pamplona-Bucaramanga; en el sitio Peñas [...] 
+1991-0167	LANDSLIDE	 Norte de Santander	 Pamplona	 	1991/10/10	  	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	 
+1991-0138	LANDSLIDE	 Norte de Santander	 Pamplona	 	1991/08/15	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+1990-0453	LANDSLIDE	 Norte de Santander	 Pamplona	 	1990/12/04	 Via Cucuta - Pamplona 	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+1990-0399	LANDSLIDE	 Norte de Santander	 Pamplona	 	1990/11/10	  	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	Deslizamientos en la vias Los Curos - Malaga Peñasco - Lorica - Carcasí Pamplona - Cucuta Conejo - Santiago. 
+1990-0090	LANDSLIDE	 Norte de Santander	 Pamplona	 	1990/05/05	  	 	 	 	 	 	 		 	 	0	0	 	 	 	0		 	Según los funcionarios del Ministerio de Obras Públicas y la Defensa Civil en el sitio conocido como Doña Juana un derrumbe y varios deslizamientos [...] 
+1988-0587	LANDSLIDE	 Norte de Santander	 Pamplona	 	1988/11/24	 Vía Charta y Pamplona 	 	 	 					 		0	0	 	 	 	0		 	En los departamentos Santader y Norte de Santader continuaban las dificultades. La carretera que une a los dos depataramentos estaba bloqueada por [...] 
+1987-0372	LANDSLIDE	 Norte de Santander	 Pamplona	 	1987/11/27	  	 	 	 	 	 	 	 	 	 	0	0	 	 	 	0		 	 
+
+
+
+Serial 	Evento 	Departamento 	Municipio 	 	Fecha 	Lugar 	Muertos 	Heridos 	Desaparecidos 	Viviendas Destruídas 	Viviendas Afectadas 	Damnificados 	Afectados 	Reubicados 	Evacuados 	Pérdidas $USD 	Pérdidas $Local 	Centros Educativos 	Centros Médicos 	Daños cultivos Ha 	Ganado 	Daños en vías Mts 	Número GLIDE 	Observaciones
+1990-0085	RAIN	 Norte de Santander	 Pamplona	 	1990/05/05	  	 	 	 	 	5	 		 	 	0	0	 	 	 	0	 	 	En el casco urbano cinco casas fueron semi-destruidas por un torrencial aguacero que duró aproximadamente cinco horas. 
