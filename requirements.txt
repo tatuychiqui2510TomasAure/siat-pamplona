@@ -14,3 +14,5 @@ uvicorn
 pydantic
 pytest
 jupyter
+openpyxl
+xlrd
