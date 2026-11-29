@@ -4,7 +4,7 @@
 |---|---|---|---|
 | PARAMETROS_MORFOMETRICOS_MONTEADENTRO_.xlsx | Estudio de ponderación de susceptibilidad Monteadentro | 2026-05-25 | |
 | DEM 5 m | CORPONOR | | |
-| precipitacion/ISER_PAMPLONA_16015020.csv (precipitación diaria, 2020-01-02 a 2026-11-26) | IDEAM, portal DHIME | 2026-11-27 | |
+| precipitacion/ISER_PAMPLONA_16015020.csv (precipitación diaria, 1997-10-14 a 2026-11-26) | IDEAM, portal DHIME | 2026-11-29 | |
 | Eventos torrenciales | SIT-NORTE | | |
 | Geología | SGC | | |
 | Coberturas | IGAC / Sentinel-2 | | |

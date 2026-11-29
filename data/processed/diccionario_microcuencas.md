@@ -34,5 +34,5 @@ Tabla a nivel de **microcuenca** (9 filas). No es todavía el `dataset_v1.csv` d
 | `dias_lluvia_fuerte_anio` | días | Días por año con más de 30 mm | IDEAM 16015020 |
 
 Notas:
-- La serie de lluvia va de 2020-01-02 a 2026-11-26 (unos 7 años). Con una sola estación las cuatro variables de lluvia son iguales para todas las microcuencas.
+- La serie de lluvia va de 1997-10-14 a 2026-11-26 (29 años). Con una sola estación las cuatro variables de lluvia son iguales para todas las microcuencas.
 - Se usa el índice del Excel (2,40 para La Piñuela); el informe PDF dice 2,24 por un error de transcripción.
