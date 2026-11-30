@@ -26,6 +26,7 @@ VARIABLES_NUMERICAS_V2 = [
     "dist_urbano_m",           # a área residencial o edificaciones (OSM)
     "edificaciones_km2",
     "pct_bosque", "pct_pastos", "pct_cultivos", "pct_construido",  # ESA WorldCover
+    "lluvia_anual_mm", "dias_lluvia_fuerte_anio",                  # CHIRPS (dataset_v3)
 ]
 
 # x, y no entran al modelo: usar coordenadas haría que aprenda "dónde están los

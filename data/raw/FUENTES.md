@@ -22,3 +22,4 @@
 | eventos/desinventar_resumen_*.xls (solo totales, no se usan) | DesInventar | 2026-11-29 | |
 | eventos/desinventar_pamplona.txt (47 registros con fecha, 1927-2017) | DesInventar | 2026-11-29 | |
 | eventos/sgc_inventario_movimientos_masa.geojson (37 movimientos con coordenadas, sin fecha) | SGC, Inventario_de_movimientos_en_masa (ArcGIS) | 2026-11-29 | |
+| precipitacion/cne_ideam_catalogo_estaciones.xls (coordenadas de estaciones) | IDEAM, Catálogo Nacional de Estaciones | 2026-11-27 | |

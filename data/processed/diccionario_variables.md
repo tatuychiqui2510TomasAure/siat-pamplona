@@ -44,3 +44,9 @@ En v2 la columna `cobertura` deja de ser `sin_dato` y toma la clase dominante de
 | `pct_bosque`, `pct_pastos`, `pct_cultivos`, `pct_construido` | % | Porcentaje del área de cada cobertura | ESA WorldCover 2021, 10 m |
 
 Las variables de exposición no explican por qué ocurre un evento: explican dónde se **reporta**. Se incluyen para que el modelo no confunda "zona con registro" con "zona con amenaza".
+
+## `dataset_v3.csv`
+
+Igual a v2, pero `lluvia_max_24h_mm` sale de CHIRPS v3.0 (1998-2026, celda de ~5,5 km que contiene el centroide), multiplicado por 1,6 para corregir la subestimación de máximos frente a las estaciones ISER Pamplona y La Caldera. Agrega al final `lluvia_anual_mm` (total anual promedio) y `dias_lluvia_fuerte_anio` (días > 30 mm según CHIRPS sin corregir).
+
+Resultado: la lluvia casi no varía entre unidades (máximo diario 41 a 45 mm; anual 965 a 1.046 mm) porque el área de estudio cabe en pocas celdas de CHIRPS. El modelo v3 no mejora a v2 (F1 macro 0,44 frente a 0,46; AUC 0,74 en ambos). La lluvia actúa como detonante en el tiempo (ver `notebooks/02_lluvia_eventos.ipynb`), no como diferenciador en el espacio a esta escala.

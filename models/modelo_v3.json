@@ -1,0 +1,95 @@
+{
+  "version": "v3",
+  "algoritmo": "regresion_logistica",
+  "fecha": "2026-11-29T20:33:52",
+  "dataset": "dataset_v3.csv",
+  "n_unidades": 160,
+  "variables": [
+    "area_km2",
+    "perimetro_km",
+    "pendiente_media_pct",
+    "melton",
+    "relieve_m",
+    "kc",
+    "factor_forma",
+    "densidad_drenaje",
+    "tc_min",
+    "lluvia_max_24h_mm",
+    "pendiente_p90_pct",
+    "pct_ladera_fuerte",
+    "dist_via_m",
+    "dist_via_principal_m",
+    "densidad_vias_km_km2",
+    "dist_urbano_m",
+    "edificaciones_km2",
+    "pct_bosque",
+    "pct_pastos",
+    "pct_cultivos",
+    "pct_construido",
+    "lluvia_anual_mm",
+    "dias_lluvia_fuerte_anio",
+    "cobertura",
+    "litologia"
+  ],
+  "clases": [
+    "Baja",
+    "Media",
+    "Alta"
+  ],
+  "metricas": {
+    "auc_evento": 0.7501589319771137,
+    "f1_macro": 0.4445710235183919,
+    "f1_por_clase": {
+      "Baja": 0.7464114832535885,
+      "Media": 0.25396825396825395,
+      "Alta": 0.3333333333333333
+    },
+    "recall_alta": 0.47058823529411764,
+    "auc": 0.6835717177498158,
+    "matriz_confusion": {
+      "clases": [
+        "Baja",
+        "Media",
+        "Alta"
+      ],
+      "valores": [
+        [
+          78,
+          27,
+          16
+        ],
+        [
+          7,
+          8,
+          7
+        ],
+        [
+          3,
+          6,
+          8
+        ]
+      ]
+    },
+    "n_particiones": 5
+  },
+  "comparacion": {
+    "regresion_logistica": {
+      "f1_macro": 0.4445710235183919,
+      "auc": 0.6835717177498158,
+      "recall_alta": 0.47058823529411764,
+      "auc_evento": 0.7501589319771137
+    },
+    "random_forest": {
+      "f1_macro": 0.4096717995486805,
+      "auc": 0.7257368364668992,
+      "recall_alta": 0.4117647058823529,
+      "auc_evento": 0.7732570459843188
+    },
+    "xgboost": {
+      "f1_macro": 0.44342779489223005,
+      "auc": 0.7415850508735883,
+      "recall_alta": 0.4117647058823529,
+      "auc_evento": 0.7666878575969485
+    }
+  }
+}

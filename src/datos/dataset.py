@@ -1,4 +1,8 @@
-"""Área 1: arma data/processed/dataset_v1.csv y dataset_v2.csv según docs/CONTRATOS.md.
+"""Área 1: arma data/processed/dataset_v1, v2 y v3 según docs/CONTRATOS.md.
+
+v3 = v2 con la lluvia por unidad de CHIRPS (corregida con las estaciones del
+IDEAM) en lugar del valor único de la estación, más lluvia anual y días de
+lluvia fuerte al final.
 
 v2 agrega al final variables de terreno, exposición (OpenStreetMap) y
 cobertura (ESA WorldCover), y llena `cobertura` con la clase dominante.
@@ -42,10 +46,14 @@ def construir(version="v2"):
     unidades = gpd.read_file(UNIDADES).to_crs("EPSG:3116")
     unidades = unidades.drop(columns=["n_eventos"], errors="ignore")
 
-    if CHIRPS.exists():
+    usar_chirps = CHIRPS.exists() and version not in ("v1", "v2")
+    if usar_chirps:
         from src.datos.chirps import lluvia_por_unidad
-        unidades["lluvia_max_24h_mm"] = lluvia_por_unidad(unidades, CHIRPS)["lluvia_max_24h_mm"].round(1)
-        fuente_lluvia = "CHIRPS v3.0"
+        lluvia = lluvia_por_unidad(unidades, CHIRPS)
+        unidades["lluvia_max_24h_mm"] = lluvia["lluvia_max_24h_mm"].round(1)
+        unidades["lluvia_anual_mm"] = lluvia["lluvia_anual_mm"].round(0)
+        unidades["dias_lluvia_fuerte_anio"] = lluvia["dias_lluvia_fuerte_anio"].round(2)
+        fuente_lluvia = "CHIRPS v3.0 corregido con estaciones IDEAM"
     else:
         unidades["lluvia_max_24h_mm"] = LLUVIA_MAX_24H_ESTACION_MM
         fuente_lluvia = "estación ISER Pamplona (valor único)"
@@ -60,6 +68,8 @@ def construir(version="v2"):
         unidades["litologia"] = variables_geologia(unidades)["litologia"]
         unidades = unidades.join(variables_exposicion(unidades)).join(cobertura)
         columnas += COLUMNAS_V2
+    if usar_chirps:
+        columnas += ["lluvia_anual_mm", "dias_lluvia_fuerte_anio"]
 
     unidades = unidades.join(etiquetar(unidades, cargar_eventos()))
     dataset = pd.DataFrame(unidades[columnas + ["n_eventos", "en_monteadentro"]])
@@ -75,3 +85,4 @@ def construir(version="v2"):
 if __name__ == "__main__":
     construir("v1")
     construir("v2")
+    construir("v3")  # v2 + lluvia por unidad de CHIRPS

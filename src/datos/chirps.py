@@ -24,7 +24,8 @@ LIMITES = (-72.76, 7.26, -72.56, 7.46)  # oeste, sur, este, norte (mismos del DE
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "data" / "interim" / "chirps_pamplona.npz"
 OPCIONES_GDAL = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
-                 "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2"}
+                 "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2",
+                 "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_CONNECTTIMEOUT": "20"}
 
 
 def leer_dia(fecha):
@@ -68,6 +69,11 @@ def descargar(inicio="1998-01-01", fin=None, hilos=4, salida=SALIDA):
             if sin_leer:
                 print(f"{anio}: {len(sin_leer)} días sin leer; no se guarda el año, vuelve a ejecutar", flush=True)
                 faltantes += sin_leer
+                if len(sin_leer) > len(fechas) / 2:
+                    # Más de la mitad del año falló: el servidor está caído. Se detiene
+                    # para no gastar horas reintentando; al volver a ejecutar retoma.
+                    print("SERVIDOR CAÍDO: se detiene la descarga", flush=True)
+                    sys.exit(2)
                 continue
             np.savez_compressed(archivo, lluvia=np.stack([leidos[f] for f in sorted(leidos)]),
                                 fechas=np.array([f.strftime("%Y-%m-%d") for f in sorted(leidos)]),
@@ -116,18 +122,29 @@ def variables_celda(serie, fechas, umbral_mm=30.0, min_dias_anio=300):
     }
 
 
-def lluvia_por_unidad(unidades, ruta=SALIDA):
+# CHIRPS reproduce bien los totales (correlación mensual 0,89 con ISER Pamplona y
+# La Caldera) pero subestima los máximos diarios: 27,3 frente a 49,7 mm en ISER y
+# 32,0 frente a 44,5 mm en La Caldera (1999-2026). Se corrigen los máximos con el
+# promedio de las dos razones (1,82 y 1,39). Cácota no se usa: tiene muchos
+# vacíos y correlación baja (0,68 mensual).
+FACTOR_MAXIMOS = 1.6
+
+
+def lluvia_por_unidad(unidades, ruta=SALIDA, factor_maximos=FACTOR_MAXIMOS):
     """Asigna a cada unidad las variables de lluvia de la celda CHIRPS que
-    contiene su centroide (columnas x, y en EPSG:3116)."""
+    contiene su centroide (columnas x, y en EPSG:3116). Los máximos diarios se
+    multiplican por factor_maximos (corrección con las estaciones del IDEAM)."""
     from pyproj import Transformer
     lluvia, fechas, transform = cargar(ruta)
     lon, lat = Transformer.from_crs(3116, 4326, always_xy=True).transform(unidades["x"].values, unidades["y"].values)
-    cols = np.clip(((lon - transform.c) / transform.a).astype(int), 0, lluvia.shape[2] - 1)
-    filas = np.clip(((lat - transform.f) / transform.e).astype(int), 0, lluvia.shape[1] - 1)
+    cols = np.clip(np.floor((lon - transform.c) / transform.a).astype(int), 0, lluvia.shape[2] - 1)
+    filas = np.clip(np.floor((lat - transform.f) / transform.e).astype(int), 0, lluvia.shape[1] - 1)
     por_celda = {}
     for f, c in set(zip(filas, cols)):
         por_celda[(f, c)] = variables_celda(lluvia[:, f, c], fechas)
     tabla = pd.DataFrame([por_celda[(f, c)] for f, c in zip(filas, cols)], index=unidades.index)
+    for col in ("lluvia_max_24h_mm", "lluvia_max_24h_tr10_mm"):
+        tabla[col] = tabla[col] * factor_maximos
     tabla["celda_chirps"] = [f"{f}-{c}" for f, c in zip(filas, cols)]
     return tabla
 
