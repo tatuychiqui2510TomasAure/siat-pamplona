@@ -12,5 +12,9 @@ joblib
 fastapi
 uvicorn
 pydantic
+pyjwt
+bcrypt
+python-multipart
+httpx
 pytest
 jupyter
