@@ -1,0 +1,43 @@
+# Entorno de conda/miniconda para SIAT-Pamplona.
+#
+#   conda env create -f environment.yml
+#   conda activate siat-pamplona
+#   python -m ipykernel install --user --name siat-pamplona --display-name "Python (SIAT-Pamplona)"
+#
+# Las librerías geoespaciales (GDAL, rasterio, geopandas) vienen de conda-forge,
+# que en Windows es la forma más confiable de instalarlas.
+name: siat-pamplona
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  # Datos
+  - pandas
+  - numpy
+  - scipy
+  - openpyxl
+  - xlrd
+  # Geoespacial
+  - geopandas
+  - rasterio
+  - pyproj
+  - shapely
+  # Modelo
+  - scikit-learn
+  - xgboost
+  - imbalanced-learn
+  - shap
+  - joblib
+  # Gráficas
+  - matplotlib
+  - seaborn
+  # Notebooks
+  - jupyterlab
+  - ipykernel
+  - nbformat
+  - nbconvert
+  # API y pruebas
+  - fastapi
+  - uvicorn
+  - httpx
+  - pytest
