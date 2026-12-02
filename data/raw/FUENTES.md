@@ -23,3 +23,4 @@
 | eventos/desinventar_pamplona.txt (47 registros con fecha, 1927-2017) | DesInventar | 2026-11-29 | |
 | eventos/sgc_inventario_movimientos_masa.geojson (37 movimientos con coordenadas, sin fecha) | SGC, Inventario_de_movimientos_en_masa (ArcGIS) | 2026-11-29 | |
 | precipitacion/cne_ideam_catalogo_estaciones.xls (coordenadas de estaciones) | IDEAM, Catálogo Nacional de Estaciones | 2026-11-27 | |
+| precipitacion/dhime_estaciones_1972_2026.csv (10 estaciones; une las descargas de 1972-1992, 1992-2006 y 1999-2026) | IDEAM, DHIME | 2026-12-02 | |

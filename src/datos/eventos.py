@@ -46,12 +46,35 @@ def descargar():
     print(f"{len(eventos['features'])} eventos y {len(veredas['features'])} veredas guardados en {CARPETA}")
 
 
-def cargar_eventos(solo_relevantes=True):
+# Eventos de La Piñuela del estudio previo de Monteadentro, ubicados a mano en
+# el plano "SUSCEPTIBILIDAD TOTAL" (EPSG:3116, aproximados).
+EVENTOS_ESTUDIO_PREVIO = [
+    {"nombre_evento": "Creciente súbita 2011 (La Piñuela)", "tipo_evento": "inundación",
+     "fecha_ocurrencia": "2011-04-22", "x": 1155200, "y": 1304650},
+    {"nombre_evento": "Remoción en masa septiembre 2025 (La Piñuela)", "tipo_evento": "remocion_masa",
+     "fecha_ocurrencia": "2025-09-15", "x": 1155950, "y": 1304400},
+    {"nombre_evento": "Avenida torrencial abril 2026 (La Piñuela)", "tipo_evento": "avenida_torrencial",
+     "fecha_ocurrencia": "2026-04-15", "x": 1156150, "y": 1304850},
+]
+
+
+def cargar_eventos(solo_relevantes=True, incluir_estudio_previo=True):
+    """Eventos de SIT-NORTE (+ los 3 de La Piñuela del estudio previo) en EPSG:3116.
+    Las fechas del estudio previo son aproximadas (solo se conoce el mes)."""
     ev = gpd.read_file(CARPETA / "sitnorte_puntos_criticos_pamplona.geojson")
     ev["fecha_ocurrencia"] = pd.to_datetime(ev["fecha_ocurrencia"], unit="ms", errors="coerce")
+    ev["fuente"] = "SIT-NORTE"
+    ev = ev.to_crs("EPSG:3116")
+    if incluir_estudio_previo:
+        previos = pd.DataFrame(EVENTOS_ESTUDIO_PREVIO)
+        previos = gpd.GeoDataFrame(previos.drop(columns=["x", "y"]),
+                                   geometry=gpd.points_from_xy(previos["x"], previos["y"]), crs="EPSG:3116")
+        previos["fecha_ocurrencia"] = pd.to_datetime(previos["fecha_ocurrencia"])
+        previos["fuente"] = "Estudio previo Monteadentro"
+        ev = pd.concat([ev, previos], ignore_index=True)
     if solo_relevantes:
         ev = ev[ev["tipo_evento"].isin(TIPOS_RELEVANTES)]
-    return ev.to_crs("EPSG:3116")
+    return ev
 
 
 def etiquetar(unidades, eventos):

@@ -2,15 +2,20 @@
 #
 #   conda env create -f environment.yml
 #   conda activate siat-pamplona
+#   python -m pip install --force-reinstall --no-deps pyzmq
 #   python -m ipykernel install --user --name siat-pamplona --display-name "Python (SIAT-Pamplona)"
 #
-# Las librerías geoespaciales (GDAL, rasterio, geopandas) vienen de conda-forge,
-# que en Windows es la forma más confiable de instalarlas.
+# Dos arreglos probados el 2026-12-02 en Windows:
+# - BLAS = OpenBLAS: con MKL, imbalanced-learn falla al importar
+#   (OSError 0xc06d007f en threadpoolctl).
+# - pyzmq desde pip: el build de zeromq de conda-forge hace caer el kernel de
+#   Jupyter ("Bad file descriptor ... epoll.cpp").
 name: siat-pamplona
 channels:
   - conda-forge
 dependencies:
   - python=3.12
+  - libblas=*=*openblas
   # Datos
   - pandas
   - numpy
@@ -41,3 +46,4 @@ dependencies:
   - uvicorn
   - httpx
   - pytest
+  - pip
