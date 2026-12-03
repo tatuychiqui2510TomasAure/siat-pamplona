@@ -41,6 +41,22 @@ predecir(modelo, filas)  # -> [{"id_unidad": ..., "clase": "Alta", "probabilidad
 
 ## 3. API (Área 3A → Área 3B)
 
-- `GET /microcuencas`: lista con geometría y última predicción
-- `POST /predecir`: recibe variables de una o varias unidades y devuelve clase y probabilidades
-- `GET /explicacion/{id_unidad}`: valores SHAP de esa unidad
+Las rutas siguen la Tabla 5 del informe (sección 2.4) y llevan el prefijo `/api`. Todas exigen token JWT (`Authorization: Bearer <token>`) salvo el login. El detalle de cada ruta (campos, ejemplos, códigos de error) está en la documentación automática `http://localhost:8000/docs` y en `app/backend/README.md`.
+
+| Método | Ruta | Para qué |
+|---|---|---|
+| POST | `/api/auth/login` | Devuelve el token y el rol |
+| GET | `/api/unidades` | Unidades en GeoJSON con clase y probabilidad predichas |
+| GET | `/api/unidades/{id}` | Ficha: atributos, predicción, valores SHAP y clase del método manual |
+| POST | `/api/prediccion/simular` | Recalcula la predicción con atributos modificados |
+| GET | `/api/modelos` | Modelos entrenados con sus métricas |
+| POST | `/api/modelos/entrenar` | Lanza un entrenamiento |
+| PUT | `/api/modelos/{id}/activar` | Activa un modelo |
+| GET | `/api/clusters` | Grupos y unidades anómalas |
+| POST | `/api/datos/carga` y GET `/api/datos/carga/{id}` | Carga de archivos y estado de su validación |
+| GET | `/api/reportes/{tipo}` | Exporta en `pdf`, `csv` o `geojson` |
+| GET | `/api/eventos` | Eventos históricos en GeoJSON |
+| GET | `/api/modelos/{id}/importancia` | Importancia aprendida frente al peso manual |
+| GET | `/api/estaciones/{codigo}/precipitacion` | Serie de tiempo de lluvia |
+
+Reemplazan a las tres rutas iniciales (`/microcuencas`, `/predecir`, `/explicacion/{id_unidad}`): la lista de unidades es `/api/unidades`, la explicación SHAP viene dentro de la ficha y la predicción de una unidad nueva es `/api/prediccion/simular` sin `id_unidad`.
