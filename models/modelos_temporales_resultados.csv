@@ -1,0 +1,6 @@
+modelo,tarea,PR_AUC,ROC_AUC,positivos,azar_PR_AUC,veces sobre el azar
+Línea base (logística),evento hoy,0.0285,0.7159,26,0.0072,3.971
+Línea base (logística),algún evento en 7 días,0.065,0.5773,170,0.0469,1.3851
+Modelo 4 · RNN,evento hoy,0.0156,0.6603,26,0.0072,2.1772
+Modelo 4 · LSTM,evento hoy,0.0191,0.6867,26,0.0072,2.6637
+Modelo 5 · LSTM multi-step,algún evento en 7 días,0.0615,0.5772,170,0.047,1.3077

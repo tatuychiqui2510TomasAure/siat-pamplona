@@ -47,3 +47,5 @@ dependencies:
   - httpx
   - pytest
   - pip
+  - pip:
+      - tensorflow  # modelos temporales RNN/LSTM (cuaderno 04)
