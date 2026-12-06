@@ -1,7 +1,7 @@
 """Área 2: métricas de evaluación (F1 por clase, F1 macro, AUC y matriz de confusión)."""
 
 import numpy as np
-from sklearn.metrics import confusion_matrix, f1_score, recall_score, roc_auc_score
+from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, recall_score, roc_auc_score
 
 from src.modelo.variables import CLASES
 
@@ -29,12 +29,15 @@ def metricas(y_real, y_pred, probabilidades) -> dict:
 
     # Versión binaria (evento sí/no): P(Media) + P(Alta) frente a Baja
     evento = y_real > 0
-    auc_evento = None
+    auc_evento = pr_auc_evento = None
     if 0 < evento.sum() < len(evento):
-        auc_evento = float(roc_auc_score(evento, np.asarray(probabilidades)[:, 1:].sum(axis=1)))
+        p_evento = np.asarray(probabilidades)[:, 1:].sum(axis=1)
+        auc_evento = float(roc_auc_score(evento, p_evento))
+        pr_auc_evento = float(average_precision_score(evento, p_evento))
 
     return {
         "auc_evento": auc_evento,
+        "pr_auc_evento": pr_auc_evento,
         "f1_macro": float(f1_score(y_real, y_pred, labels=presentes, average="macro", zero_division=0)),
         "f1_por_clase": {c: float(v) for c, v in zip(CLASES, f1_clase)},
         "recall_alta": float(recall[CLASES.index("Alta")]),

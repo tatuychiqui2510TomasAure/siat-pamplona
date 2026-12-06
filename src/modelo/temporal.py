@@ -158,3 +158,17 @@ def metricas(y, p):
         return {"PR_AUC": np.nan, "ROC_AUC": np.nan, "positivos": 0, "azar_PR_AUC": 0.0}
     return {"PR_AUC": average_precision_score(y, p), "ROC_AUC": roc_auc_score(y, p),
             "positivos": int(y.sum()), "azar_PR_AUC": float(y.mean())}
+
+
+def guardar_alerta(df=None, ruta=RAIZ / "models" / "alerta_lluvia.joblib"):
+    """Entrena la regresión logística de lluvia antecedente con TODA la serie y la
+    guarda como pipeline (escalado + modelo) para el módulo de alerta. Se usa con
+    `rasgos_base(serie)` de los últimos 30 días."""
+    import joblib
+    from sklearn.pipeline import make_pipeline
+    df = cargar_serie() if df is None else df
+    R, y = rasgos_base(df), df["evento"].astype(int)
+    modelo = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced", max_iter=2000)).fit(R, y)
+    modelo.variables_siat = list(R.columns)
+    joblib.dump(modelo, ruta)
+    return modelo

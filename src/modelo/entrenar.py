@@ -25,6 +25,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.utils.class_weight import compute_sample_weight
 
 from src.modelo.clasificadores import XGBConClases
 from src.modelo.evaluar import metricas
@@ -60,9 +61,14 @@ def variables_de(df: pd.DataFrame) -> tuple[list[str], list[str]]:
     return numericas, VARIABLES_CATEGORICAS
 
 
+BALANCEOS = ["smote", "pesos"]
+
+
 def construir_pipeline(algoritmo: str, y_entrenamiento=None, numericas=VARIABLES_NUMERICAS,
-                       categoricas=VARIABLES_CATEGORICAS) -> Pipeline:
-    """Preprocesamiento + SMOTE (si hay suficientes ejemplos) + clasificador."""
+                       categoricas=VARIABLES_CATEGORICAS, balanceo: str = "smote") -> Pipeline:
+    """Preprocesamiento + SMOTE (si balanceo='smote' y hay suficientes ejemplos)
+    + clasificador. Con balanceo='pesos' no se crean datos sintéticos: la clase
+    rara pesa más en el entrenamiento (cuaderno 03)."""
     escalar = algoritmo == "regresion_logistica"  # los árboles no necesitan escalar
     preprocesar = ColumnTransformer([
         ("num", StandardScaler() if escalar else "passthrough", numericas),
@@ -70,7 +76,7 @@ def construir_pipeline(algoritmo: str, y_entrenamiento=None, numericas=VARIABLES
     ])
     pasos = [("preprocesar", preprocesar)]
 
-    if y_entrenamiento is not None:
+    if y_entrenamiento is not None and balanceo == "smote":
         conteos = np.bincount(np.asarray(y_entrenamiento), minlength=len(CLASES))
         presentes = conteos[conteos > 0]
         minimo = presentes.min() if len(presentes) else 0
@@ -98,14 +104,21 @@ def _probabilidades_completas(pipeline, X) -> np.ndarray:
     return completa
 
 
-def _ajustar(algoritmo, X, y):
+def _ajustar(algoritmo, X, y, balanceo="smote"):
     numericas, categoricas = variables_de(X)
-    modelo = construir_pipeline(algoritmo, y, numericas, categoricas).fit(X, y)
+    modelo = construir_pipeline(algoritmo, y, numericas, categoricas, balanceo)
+    extra = {}
+    if balanceo == "pesos" and algoritmo == "xgboost":
+        # XGBoost multiclase no tiene class_weight: se pasa un peso por muestra
+        extra["clasificador__sample_weight"] = compute_sample_weight("balanced", y)
+    modelo.fit(X, y, **extra)
     modelo.variables_siat = numericas + categoricas  # predecir() las lee de aquí
+    modelo.balanceo_siat = balanceo
     return modelo
 
 
-def validar(df: pd.DataFrame, algoritmo: str, n_particiones: int = 5) -> dict:
+def validar(df: pd.DataFrame, algoritmo: str, n_particiones: int = 5, balanceo: str = "smote",
+            semilla: int | None = None) -> dict:
     """Validación cruzada espacial: devuelve métricas sobre las predicciones
     fuera de partición (cada unidad se predice con un modelo que no vio su
     microcuenca)."""
@@ -118,8 +131,11 @@ def validar(df: pd.DataFrame, algoritmo: str, n_particiones: int = 5) -> dict:
 
     pred = np.zeros(len(df), dtype=int)
     prob = np.zeros((len(df), len(CLASES)))
-    for entrenamiento, prueba in GroupKFold(n_splits=n).split(X, y, grupos):
-        modelo = _ajustar(algoritmo, X.iloc[entrenamiento], y[entrenamiento])
+    # semilla=None: particiones fijas; con semilla, los grupos se reparten al azar
+    # (sirve para repetir la validación y medir cuánto varían las métricas)
+    gkf = GroupKFold(n_splits=n) if semilla is None else GroupKFold(n_splits=n, shuffle=True, random_state=semilla)
+    for entrenamiento, prueba in gkf.split(X, y, grupos):
+        modelo = _ajustar(algoritmo, X.iloc[entrenamiento], y[entrenamiento], balanceo)
         prob[prueba] = _probabilidades_completas(modelo, X.iloc[prueba])
         pred[prueba] = prob[prueba].argmax(axis=1)
 
@@ -129,7 +145,7 @@ def validar(df: pd.DataFrame, algoritmo: str, n_particiones: int = 5) -> dict:
 
 
 def entrenar(ruta_dataset="data/processed/dataset_v1.csv", algoritmo="auto",
-             carpeta_salida="models", version="v1") -> dict:
+             carpeta_salida="models", version="v1", balanceo="smote") -> dict:
     """Compara los algoritmos con validación espacial, reentrena el mejor con
     todos los datos y guarda models/modelo_<version>.joblib y .json."""
     ruta_dataset = Path(ruta_dataset)
@@ -143,14 +159,15 @@ def entrenar(ruta_dataset="data/processed/dataset_v1.csv", algoritmo="auto",
         raise ValueError(f"Faltan columnas en el dataset: {sorted(faltan)}")
 
     candidatos = ALGORITMOS if algoritmo == "auto" else [algoritmo]
-    comparacion = {a: validar(df, a) for a in candidatos}
+    comparacion = {a: validar(df, a, balanceo=balanceo) for a in candidatos}
     # Mayor F1 macro; en empate, mayor recall de la clase Alta
     mejor = max(candidatos, key=lambda a: (comparacion[a]["f1_macro"], comparacion[a]["recall_alta"]))
 
-    modelo = _ajustar(mejor, df[variables], codificar_etiquetas(df[COLUMNA_ETIQUETA]))
+    modelo = _ajustar(mejor, df[variables], codificar_etiquetas(df[COLUMNA_ETIQUETA]), balanceo)
     metadata = {
         "version": version,
         "algoritmo": mejor,
+        "balanceo": balanceo,
         "fecha": datetime.now().isoformat(timespec="seconds"),
         "dataset": ruta_dataset.name,
         "n_unidades": len(df),
@@ -174,7 +191,8 @@ if __name__ == "__main__":
     parser.add_argument("--dataset", default="data/processed/dataset_v1.csv")
     parser.add_argument("--algoritmo", default="auto", choices=["auto", *ALGORITMOS])
     parser.add_argument("--version", default="v1")
+    parser.add_argument("--balanceo", default="smote", choices=BALANCEOS)
     args = parser.parse_args()
-    meta = entrenar(args.dataset, args.algoritmo, version=args.version)
+    meta = entrenar(args.dataset, args.algoritmo, version=args.version, balanceo=args.balanceo)
     print(json.dumps(meta["comparacion"], indent=2, ensure_ascii=False))
     print(f"Modelo elegido: {meta['algoritmo']}")
