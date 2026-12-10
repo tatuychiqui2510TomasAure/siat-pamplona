@@ -3,6 +3,7 @@ import {
   Cpu,
   Database,
   FileText,
+  LogIn,
   LogOut,
   Map as MapIcon,
   Mountain,
@@ -18,23 +19,24 @@ interface NavItem {
   num: string;
   label: string;
   icon: typeof MapIcon;
-  roles: Rol[];
+  roles: (Rol | "publico")[];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "mapa", num: "01", label: "Mapa", icon: MapIcon, roles: ["admin", "analista", "consulta"] },
-  { id: "ficha", num: "02", label: "Ficha de unidad", icon: FileText, roles: ["admin", "analista", "consulta"] },
-  { id: "modelos", num: "03", label: "Modelos", icon: Cpu, roles: ["analista"] },
+  { id: "mapa", num: "01", label: "Mapa", icon: MapIcon, roles: ["publico", "admin", "analista", "consulta"] },
+  { id: "ficha", num: "02", label: "Ficha de unidad", icon: FileText, roles: ["publico", "admin", "analista", "consulta"] },
+  { id: "modelos", num: "03", label: "Modelos", icon: Cpu, roles: ["publico", "admin", "analista", "consulta"] },
   { id: "datos", num: "04", label: "Datos", icon: Database, roles: ["analista"] },
-  { id: "simulador", num: "05", label: "Simulador", icon: SlidersHorizontal, roles: ["analista"] },
+  { id: "simulador", num: "05", label: "Simulador", icon: SlidersHorizontal, roles: ["publico", "admin", "analista", "consulta"] },
 ];
 
 interface Props {
   activeView: ViewId;
   onSelect: (view: ViewId) => void;
-  rol: Rol;
-  nombre: string;
+  rol: Rol | null;
+  nombre: string | null;
   onLogout: () => void;
+  onLogin: () => void;
   openMobile: boolean;
   onCloseMobile: () => void;
 }
@@ -45,10 +47,11 @@ export function Sidebar({
   rol,
   nombre,
   onLogout,
+  onLogin,
   openMobile,
   onCloseMobile,
 }: Props) {
-  const allowed = NAV_ITEMS.filter((i) => i.roles.includes(rol));
+  const allowed = NAV_ITEMS.filter((i) => i.roles.includes(rol ?? "publico"));
 
   return (
     <>
@@ -134,6 +137,20 @@ export function Sidebar({
             </p>
           </div>
 
+          {!rol ? (
+            <button
+              onClick={onLogin}
+              className="flex w-full items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-2.5 text-left transition hover:bg-black/30"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-white">Consulta pública</p>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-emerald-300">
+                  Iniciar sesión para entrenar
+                </p>
+              </div>
+              <LogIn className="h-4 w-4 text-emerald-100/70" />
+            </button>
+          ) : (
           <div className="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-2.5">
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-white">{nombre}</p>
@@ -149,6 +166,7 @@ export function Sidebar({
               <LogOut className="h-4 w-4" />
             </button>
           </div>
+          )}
         </div>
       </aside>
     </>

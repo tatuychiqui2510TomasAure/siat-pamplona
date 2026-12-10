@@ -126,7 +126,7 @@ export async function getFichaUnidad(id: number): Promise<FichaUnidad> {
   }
 }
 
-// --- Modelos (SOLO_ANALISTA) ---
+// --- Modelos (consulta pública; entrenar y activar piden analista) ---
 export async function getModelos(): Promise<ModeloOut[]> {
   try {
     return await request<ModeloOut[]>("/modelos");
@@ -183,7 +183,7 @@ export async function esperarValidacionCarga(
   return await getEstadoCarga(idTarea);
 }
 
-// --- Simulación (SOLO_ANALISTA) ---
+// --- Simulación (pública) ---
 export async function simularEscenario(payload: SimulacionIn): Promise<SimulacionOut> {
   return await request<SimulacionOut>("/prediccion/simular", {
     method: "POST",
@@ -191,7 +191,7 @@ export async function simularEscenario(payload: SimulacionIn): Promise<Simulacio
   });
 }
 
-// --- Agrupamiento (SOLO_ANALISTA) ---
+// --- Agrupamiento (público) ---
 export async function getClusters(): Promise<ClustersOut> {
   try {
     return await request<ClustersOut>("/clusters");
@@ -201,7 +201,7 @@ export async function getClusters(): Promise<ClustersOut> {
   }
 }
 
-// --- Series de tiempo (TODOS) ---
+// --- Series de tiempo (público) ---
 export async function getSeriePrecipitacion(codigo = "16015020"): Promise<SeriePrecipitacion> {
   try {
     return await request<SeriePrecipitacion>(`/estaciones/${codigo}/precipitacion?agregacion=mensual`);
@@ -211,8 +211,8 @@ export async function getSeriePrecipitacion(codigo = "16015020"): Promise<SerieP
   }
 }
 
-// --- Reportes (TODOS) ---
-export async function descargarReporte(tipo: TipoReporte) {
+// --- Reportes (públicos) ---
+export async function descargarReporte(tipo: TipoReporte, _idUnidad?: number) {
   const session = getStoredToken();
   const res = await fetch(`${API_BASE}/reportes/${tipo}`, {
     headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},

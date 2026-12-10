@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   activarModelo,
   entrenarModelos,
-  getCargas,
+  esperarValidacionCarga,
   getClusters,
   getEventos,
   getFichaUnidad,
@@ -38,52 +38,54 @@ import type {
 export function App() {
   const [session, setSession] = useState<TokenOut | null>(() => getStoredToken());
   const [view, setView] = useState<ViewId>("mapa");
+  const [showLogin, setShowLogin] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
 
   const [unidades, setUnidades] = useState<ColeccionUnidades | null>(null);
   const [eventos, setEventos] = useState<ColeccionEventos | null>(null);
   const [clusters, setClusters] = useState<ClustersOut | null>(null);
-  const [selectedUnidadId, setSelectedUnidadId] = useState<number>(2);
+  const [selectedUnidadId, setSelectedUnidadId] = useState<number | null>(null);
   const [ficha, setFicha] = useState<FichaUnidad | null>(null);
   const [modelos, setModelos] = useState<ModeloOut[]>([]);
   const [importancia, setImportancia] = useState<ImportanciaVariable[]>([]);
   const [cargas, setCargas] = useState<CargaOut[]>([]);
   const [serieLluvia, setSerieLluvia] = useState<SeriePrecipitacion | null>(null);
 
-// Dentro de App() en frontend/src/App.tsx:
+  // Las consultas son públicas: se cargan con o sin sesión.
   const loadCore = useCallback(async () => {
-    if (!session) return;
-    const [u, ev, ser] = await Promise.all([
+    const [u, ev, ser, cl, mods] = await Promise.all([
       getUnidades(),
       getEventos(),
       getSeriePrecipitacion("16015020"),
+      getClusters(),
+      getModelos(),
     ]);
     setUnidades(u);
     setEventos(ev);
     setSerieLluvia(ser);
-
-    if (session.rol === "analista") {
-      const [cl, mods] = await Promise.all([getClusters(), getModelos()]);
-      setClusters(cl);
-      setModelos(mods);
-      const activo = mods.find((m) => m.activo) ?? mods[0];
-      if (activo) {
-        setImportancia(await getImportanciaVariables(activo.id));
-      }
+    setClusters(cl);
+    setModelos(mods);
+    // Por defecto, la unidad con mayor probabilidad de clase Alta
+    const masAlta = [...u.features].sort((x, y) => y.properties.prob_alta - x.properties.prob_alta)[0];
+    setSelectedUnidadId((actual) => actual ?? masAlta?.properties.id ?? null);
+    const activo = mods.find((m) => m.activo) ?? mods[0];
+    if (activo) {
+      setImportancia(await getImportanciaVariables(activo.id));
     }
-  }, [session]);
+  }, []);
 
   useEffect(() => {
-    if (session) {
-      loadCore();
-    }
-  }, [session, loadCore]);
+    loadCore();
+  }, [loadCore]);
 
   useEffect(() => {
-    if (session) {
+    if (selectedUnidadId !== null) {
       getFichaUnidad(selectedUnidadId).then(setFicha);
     }
-  }, [session, selectedUnidadId]);
+  }, [selectedUnidadId]);
+
+  // Entrenar, activar y cargar datos piden sesión de analista.
+  const esAnalista = session?.rol === "analista";
 
   const handleLogout = () => {
     setStoredToken(null);
@@ -91,8 +93,16 @@ export function App() {
     setView("mapa");
   };
 
-  if (!session) {
-    return <LoginPage onSuccess={(tok) => setSession(tok)} />;
+  if (showLogin) {
+    return (
+      <LoginPage
+        onSuccess={(tok) => {
+          setSession(tok);
+          setShowLogin(false);
+        }}
+        onCancel={() => setShowLogin(false)}
+      />
+    );
   }
 
   if (!unidades || !eventos) {
@@ -105,18 +115,17 @@ export function App() {
     );
   }
 
-  const canManage = session.rol === "admin" || session.rol === "analista";
-  const safeView: ViewId =
-    !canManage && (view === "modelos" || view === "datos" || view === "simulador") ? "mapa" : view;
+  const safeView: ViewId = !esAnalista && view === "datos" ? "mapa" : view;
 
   return (
     <div className="flex min-h-screen bg-[#F4F7F5]">
       <Sidebar
         activeView={safeView}
         onSelect={setView}
-        rol={session.rol}
-        nombre={session.nombre}
+        rol={session?.rol ?? null}
+        nombre={session?.nombre ?? null}
         onLogout={handleLogout}
+        onLogin={() => setShowLogin(true)}
         openMobile={mobileMenu}
         onCloseMobile={() => setMobileMenu(false)}
       />
@@ -141,7 +150,7 @@ export function App() {
             unidades={unidades}
             onChangeUnidad={setSelectedUnidadId}
             onOpenMenu={() => setMobileMenu(true)}
-            canSimulate={canManage}
+            canSimulate
             onSimular={(id) => {
               setSelectedUnidadId(id);
               setView("simulador");
@@ -149,30 +158,38 @@ export function App() {
           />
         )}
 
-        {safeView === "modelos" && canManage && (
+        {safeView === "modelos" && (
           <ModelosPage
             modelos={modelos}
             importancia={importancia}
             clusters={clusters}
             onOpenMenu={() => setMobileMenu(true)}
             onActivar={async (id) => {
+              if (!esAnalista) {
+                setShowLogin(true);
+                return;
+              }
               await activarModelo(id);
               await loadCore();
             }}
             onEntrenar={async (payload: EntrenamientoIn) => {
+              if (!esAnalista) {
+                setShowLogin(true);
+                return;
+              }
               await entrenarModelos(payload);
               await loadCore();
             }}
           />
         )}
 
-        {safeView === "datos" && canManage && (
+        {safeView === "datos" && esAnalista && (
           <DatosPage
             cargas={cargas}
             onOpenMenu={() => setMobileMenu(true)}
             onSubir={async (tipo: TipoCarga, file: File) => {
               const iniciada = await subirArchivo(tipo, file);
-              const resultado = await esperarValidacionCarga(iniciada.id_tarea, (parcial) => {
+              const resultado = await esperarValidacionCarga(iniciada.id_tarea, (parcial: CargaOut) => {
                 setCargas((prev) => [parcial, ...prev.filter((c) => c.id !== parcial.id)]);
               });
               setCargas((prev) => [resultado, ...prev.filter((c) => c.id !== resultado.id)]);
@@ -180,11 +197,11 @@ export function App() {
           />
         )}
 
-        {safeView === "simulador" && canManage && (
+        {safeView === "simulador" && (
           <SimuladorPage
             unidades={unidades}
             serieLluvia={serieLluvia}
-            initialUnidadId={selectedUnidadId}
+            initialUnidadId={selectedUnidadId ?? unidades.features[0]?.properties.id}
             onOpenMenu={() => setMobileMenu(true)}
           />
         )}

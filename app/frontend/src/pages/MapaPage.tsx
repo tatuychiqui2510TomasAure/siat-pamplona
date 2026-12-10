@@ -72,7 +72,11 @@ export function MapaPage({ unidades, eventos, clusters, onOpenMenu, onOpenFicha 
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-slate-900">
               {unidades.meta.total_unidades}
             </p>
-            <p className="mt-1 text-xs text-slate-500">10,75 km² en subcuenca Monteadentro</p>
+            <p className="mt-1 text-xs text-slate-500">
+              {unidades.meta.geometria_esquematica
+                ? "10,75 km² en subcuenca Monteadentro"
+                : "80,8 km² de la Alta Pamplonita (21 en Monteadentro)"}
+            </p>
           </div>
 
           <div className="rounded-2xl border border-red-200/80 bg-white p-4 shadow-bento">
