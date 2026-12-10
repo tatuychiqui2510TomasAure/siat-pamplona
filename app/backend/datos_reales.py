@@ -3,11 +3,12 @@
 Tiene la misma interfaz que datos_demo.py, así que servicios.py y las rutas no
 cambian: solo cambia de dónde salen los datos.
 
-- Unidades, eventos, métricas, importancia y agrupamiento: models/api/datos_reales.json,
-  que genera el Área 2 con `python -m src.modelo.exportar_api`.
+- Si SIAT_DB_URL está definida (entorno o .env), unidades, eventos, modelos y usuarios
+  salen de la base PostgreSQL + PostGIS (app/backend/base_datos.py). Si no está o la
+  base no responde, salen de models/api/datos_reales.json (`python -m src.modelo.exportar_api`).
+  FUENTE dice cuál se usó.
 - Simulación: el modelo final (models/modelo_final.joblib) con src/modelo/predecir.py.
 - Lluvia: serie diaria real de la estación IDEAM ISER Pamplona (data/processed/serie_diaria.csv).
-- Usuarios: los mismos de prueba de datos_demo (no hay base de datos todavía).
 """
 import csv
 import datetime as dt
@@ -15,7 +16,10 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from app.backend.datos_demo import USUARIOS  # noqa: F401  (mismas cuentas de prueba)
+import logging
+
+from app.backend import base_datos
+from app.backend.datos_demo import USUARIOS as _USUARIOS_PRUEBA
 
 RAIZ = Path(__file__).resolve().parents[2]
 ARCHIVO = RAIZ / "models" / "api" / "datos_reales.json"
@@ -23,6 +27,17 @@ MODELO = RAIZ / "models" / "modelo_final.joblib"
 SERIE = RAIZ / "data" / "processed" / "serie_diaria.csv"
 
 _datos = json.loads(ARCHIVO.read_text(encoding="utf-8"))
+FUENTE = "archivo"
+_url = base_datos.url_base()
+if _url:
+    try:
+        _datos = base_datos.leer(_url, _datos)
+        FUENTE = "base de datos"
+    except Exception as error:  # la API sigue funcionando con el archivo
+        logging.getLogger("siat").warning("No se pudo leer la base de datos (%s); uso %s", error, ARCHIVO.name)
+
+# Usuarios: los de la tabla usuario si hay base; si no, las cuentas de prueba de datos_demo
+USUARIOS = _datos.get("usuarios") or _USUARIOS_PRUEBA
 
 CUENCA = _datos["cuenca"]
 GEOMETRIA_ESQUEMATICA = False

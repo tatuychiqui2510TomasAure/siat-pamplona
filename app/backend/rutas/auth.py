@@ -1,7 +1,7 @@
 """POST /api/auth/login"""
 from fastapi import APIRouter, HTTPException, status
 
-from app.backend import datos_demo as demo
+from app.backend.servicios import demo
 from app.backend import seguridad
 from app.backend.config import MINUTOS_TOKEN
 from app.backend.esquemas import LoginIn, Rol, TokenOut
@@ -15,7 +15,7 @@ def login(datos: LoginIn):
 
     El token se envía en las demás peticiones: `Authorization: Bearer <token>`.
     """
-    # TODO(real): buscar en la tabla USUARIO (solo usuarios activos).
+    # En modo real con base de datos, demo.USUARIOS son los usuarios activos de la tabla usuario.
     usuario = demo.USUARIOS.get(datos.correo.strip().lower())
     if usuario is None or not seguridad.verificar_clave(datos.clave, usuario["hash_clave"]):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Correo o contraseña incorrectos")

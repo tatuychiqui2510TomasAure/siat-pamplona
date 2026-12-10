@@ -41,7 +41,7 @@ predecir(modelo, filas)  # -> [{"id_unidad": ..., "clase": "Alta", "probabilidad
 
 ## 3. API (Área 3A → Área 3B)
 
-Las rutas siguen la Tabla 5 del informe (sección 2.4) y llevan el prefijo `/api`. Todas exigen token JWT (`Authorization: Bearer <token>`) salvo el login. El detalle de cada ruta (campos, ejemplos, códigos de error) está en la documentación automática `http://localhost:8000/docs` y en `app/backend/README.md`.
+Las rutas siguen la Tabla 5 del informe (sección 2.4) y llevan el prefijo `/api`. Las consultas son públicas; solo cargar datos, entrenar y activar modelos exigen token JWT de analista (`Authorization: Bearer <token>`). El detalle de cada ruta (campos, ejemplos, códigos de error) está en la documentación automática `http://localhost:8000/docs` y en `app/backend/README.md`.
 
 | Método | Ruta | Para qué |
 |---|---|---|

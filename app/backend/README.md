@@ -27,8 +27,10 @@ $env:SIAT_MODO_DEMO = "0"
 uvicorn app.backend.main:app --reload
 ```
 
-Para actualizar los datos reales después de reentrenar: `python -m src.modelo.exportar_api` (regenera `models/api/datos_reales.json`).
-Aún simulado en modo real: el entrenamiento desde la API (`POST /api/modelos/entrenar`), la carga y validación de archivos y los usuarios (falta la base de datos, tarea 3A.2).
+Si `SIAT_DB_URL` está definida (en el entorno o en `.env`), unidades, eventos, modelos y usuarios salen de la base PostgreSQL + PostGIS (`db/README.md`); si no, de `models/api/datos_reales.json`.
+
+Para actualizar los datos reales después de reentrenar: `python -m src.modelo.exportar_api` (regenera `models/api/datos_reales.json`) y luego `python -m db.cargar_datos` (recarga la base).
+Aún simulado en modo real: el entrenamiento desde la API (`POST /api/modelos/entrenar`) y la carga y validación de archivos.
 
 ## Usuarios de prueba
 
@@ -40,24 +42,24 @@ Aún simulado en modo real: el entrenamiento desde la API (`POST /api/modelos/en
 
 ## Rutas
 
-Todas llevan el prefijo `/api` y, salvo el login, exigen la cabecera `Authorization: Bearer <token>`.
+Todas llevan el prefijo `/api`. Las consultas son públicas; cargar datos, entrenar y activar modelos exigen la cabecera `Authorization: Bearer <token>` de un analista.
 
 | Método | Ruta | Quién | Vista del frontend |
 |---|---|---|---|
-| POST | `/api/auth/login` | todos | Inicio de sesión |
-| GET | `/api/unidades?clase=&cuenca=` | todos | Mapa (GeoJSON + indicadores en `meta`) |
-| GET | `/api/unidades/{id}` | todos | Ficha (atributos, predicción, SHAP, método manual, eventos) |
-| GET | `/api/reportes/{pdf\|csv\|geojson}` | todos | Exportar (el PDF responde 501: pendiente) |
+| POST | `/api/auth/login` | público | Inicio de sesión |
+| GET | `/api/unidades?clase=&cuenca=` | público | Mapa (GeoJSON + indicadores en `meta`) |
+| GET | `/api/unidades/{id}` | público | Ficha (atributos, predicción, SHAP, método manual, eventos) |
+| GET | `/api/reportes/{pdf\|csv\|geojson}` | público | Exportar (el PDF responde 501: pendiente) |
 | POST | `/api/datos/carga` | analista | Datos (`multipart/form-data`: `tipo` y `archivo`) |
 | GET | `/api/datos/carga/{id}` | analista | Datos (estado e informe de validación) |
-| GET | `/api/modelos` | analista | Modelos (métricas y matriz de confusión) |
+| GET | `/api/modelos` | público | Modelos (métricas y matriz de confusión) |
 | POST | `/api/modelos/entrenar` | analista | Modelos |
 | PUT | `/api/modelos/{id}/activar` | analista | Modelos |
-| POST | `/api/prediccion/simular` | analista | Simulador y formulario de unidad nueva |
-| GET | `/api/clusters` | analista | Grupos y anomalías |
-| GET | `/api/eventos` | todos | Capa de eventos del mapa **(extra)** |
-| GET | `/api/modelos/{id}/importancia` | analista | Importancia aprendida vs. peso manual **(extra)** |
-| GET | `/api/estaciones/{codigo}/precipitacion` | todos | Serie de tiempo de lluvia **(extra)** |
+| POST | `/api/prediccion/simular` | público | Simulador y formulario de unidad nueva |
+| GET | `/api/clusters` | público | Grupos y anomalías |
+| GET | `/api/eventos` | público | Capa de eventos del mapa **(extra)** |
+| GET | `/api/modelos/{id}/importancia` | público | Importancia aprendida vs. peso manual **(extra)** |
+| GET | `/api/estaciones/{codigo}/precipitacion` | público | Serie de tiempo de lluvia **(extra)** |
 
 Las tres rutas marcadas **(extra)** no están en la Tabla 5: las piden los requisitos RF-08, RF-09/RF-11 y la observación del profesor sobre series de tiempo.
 

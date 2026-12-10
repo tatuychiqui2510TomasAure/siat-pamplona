@@ -20,5 +20,6 @@ Sin Docker: instala PostGIS para tu PostgreSQL con Stack Builder (viene con el i
 
 ## Estado
 
-- Probada la carga completa en un PostgreSQL 17 local, pero **sin PostGIS** (geometrías como texto): todas las tablas se llenan bien. Falta probar con PostGIS la relación espacial unidad-evento y la vista `v_mapa`.
-- La API todavía no lee de la base: en modo real usa `models/api/datos_reales.json`. Pasar `app/backend/datos_reales.py` a consultas SQL es el siguiente paso (tarea 3A.2).
+- Probada en PostgreSQL 17 con PostGIS 3.6: todas las tablas cargan, 96 de 110 eventos quedan unidos a su unidad y `v_mapa` devuelve las 160 unidades en coordenadas geográficas.
+- Algunas instalaciones de PostGIS no traen EPSG:9377; `esquema.sql` lo agrega si el usuario tiene permiso. Si no, un superusuario debe correr el `INSERT INTO spatial_ref_sys` que está al inicio de `esquema.sql`.
+- La API en modo real lee de la base cuando `SIAT_DB_URL` está definida (`app/backend/base_datos.py`): unidades, eventos, modelos y usuarios. Si no está o la base no responde, usa `models/api/datos_reales.json`.
