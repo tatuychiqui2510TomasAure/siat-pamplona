@@ -1,4 +1,6 @@
-"""Pruebas del contrato de la API: que existan las rutas de la Tabla 5 y que estén protegidas."""
+"""Pruebas del contrato de la API: que existan las rutas de la Tabla 5 y quién puede usarlas.
+
+Las consultas son públicas; solo entrenar, activar modelos y cargar datos piden sesión de analista."""
 import pytest
 
 from app.backend.main import app
@@ -8,20 +10,20 @@ TABLA_5 = [
     ("post", "/api/auth/login", "publica"),
     ("post", "/api/datos/carga", "analista"),
     ("get", "/api/datos/carga/{id_carga}", "analista"),
-    ("get", "/api/unidades", "todos"),
-    ("get", "/api/unidades/{id_unidad}", "todos"),
+    ("get", "/api/unidades", "publica"),
+    ("get", "/api/unidades/{id_unidad}", "publica"),
     ("post", "/api/modelos/entrenar", "analista"),
-    ("get", "/api/modelos", "analista"),
+    ("get", "/api/modelos", "publica"),
     ("put", "/api/modelos/{id_modelo}/activar", "analista"),
-    ("post", "/api/prediccion/simular", "analista"),
-    ("get", "/api/clusters", "analista"),
-    ("get", "/api/reportes/{tipo}", "todos"),
+    ("post", "/api/prediccion/simular", "publica"),
+    ("get", "/api/clusters", "publica"),
+    ("get", "/api/reportes/{tipo}", "publica"),
 ]
 # Rutas que el frontend necesita y la Tabla 5 no trae
 EXTRAS = [
-    ("get", "/api/eventos", "todos"),
-    ("get", "/api/modelos/{id_modelo}/importancia", "analista"),
-    ("get", "/api/estaciones/{codigo}/precipitacion", "todos"),
+    ("get", "/api/eventos", "publica"),
+    ("get", "/api/modelos/{id_modelo}/importancia", "publica"),
+    ("get", "/api/estaciones/{codigo}/precipitacion", "publica"),
 ]
 RUTAS = TABLA_5 + EXTRAS
 _EJEMPLOS = {"id_carga": 1, "id_unidad": 2, "id_modelo": 3, "tipo": "csv", "codigo": "16015020"}
@@ -50,6 +52,15 @@ def test_rutas_de_analista_rechazan_consulta_y_admin(cliente, h_consulta, h_admi
     for cabecera in (h_consulta, h_admin):
         r = getattr(cliente, metodo)(_url(ruta), headers=cabecera)
         assert r.status_code == 403
+
+
+@pytest.mark.parametrize("metodo,ruta,acceso", [r for r in RUTAS if r[2] == "publica" and r[1] != "/api/auth/login"])
+def test_rutas_de_consulta_son_publicas(cliente, metodo, ruta, acceso):
+    if metodo == "post":
+        r = cliente.post(_url(ruta), json={"id_unidad": 2, "atributos": {}})
+    else:
+        r = cliente.get(_url(ruta))
+    assert r.status_code not in (401, 403)
 
 
 def test_respuestas_llevan_marca_de_datos_demo(cliente):

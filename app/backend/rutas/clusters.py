@@ -1,11 +1,10 @@
 """GET /api/clusters"""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
 from app.backend import servicios
 from app.backend.esquemas import ClustersOut
-from app.backend.seguridad import SOLO_ANALISTA, requiere_rol
 
-router = APIRouter(prefix="/clusters", tags=["Agrupamiento"], dependencies=[Depends(requiere_rol(*SOLO_ANALISTA))])
+router = APIRouter(prefix="/clusters", tags=["Agrupamiento"])
 
 
 @router.get("", response_model=ClustersOut, summary="Grupos y unidades anómalas")

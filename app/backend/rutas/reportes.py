@@ -1,13 +1,12 @@
 """GET /api/reportes/{tipo}"""
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response
 
 from app.backend import servicios
 from app.backend.esquemas import ColeccionUnidades, TipoReporte
-from app.backend.seguridad import TODOS, requiere_rol
 
-router = APIRouter(prefix="/reportes", tags=["Reportes"], dependencies=[Depends(requiere_rol(*TODOS))])
+router = APIRouter(prefix="/reportes", tags=["Reportes"])
 
 
 @router.get("/{tipo}", summary="Exportar resultados (pdf, csv o geojson)")

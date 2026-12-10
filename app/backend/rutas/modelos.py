@@ -5,7 +5,8 @@ from app.backend import servicios
 from app.backend.esquemas import ActivacionOut, EntrenamientoIn, EntrenamientoOut, ImportanciaVariable, ModeloOut
 from app.backend.seguridad import SOLO_ANALISTA, requiere_rol
 
-router = APIRouter(prefix="/modelos", tags=["Modelos"], dependencies=[Depends(requiere_rol(*SOLO_ANALISTA))])
+router = APIRouter(prefix="/modelos", tags=["Modelos"])
+solo_analista = [Depends(requiere_rol(*SOLO_ANALISTA))]
 
 
 @router.get("", response_model=list[ModeloOut], summary="Modelos entrenados y sus métricas")
@@ -18,6 +19,7 @@ def listar_modelos():
     response_model=EntrenamientoOut,
     status_code=status.HTTP_202_ACCEPTED,
     summary="Lanzar un entrenamiento",
+    dependencies=solo_analista,
 )
 def entrenar(entrada: EntrenamientoIn):
     """Entrena los algoritmos indicados con validación cruzada espacial (GroupKFold por microcuenca).
@@ -29,7 +31,7 @@ def entrenar(entrada: EntrenamientoIn):
     return servicios.entrenar_modelos(entrada.algoritmos, entrada.semilla, entrada.balanceo.value, entrada.n_particiones)
 
 
-@router.put("/{id_modelo}/activar", response_model=ActivacionOut, summary="Activar un modelo")
+@router.put("/{id_modelo}/activar", response_model=ActivacionOut, summary="Activar un modelo", dependencies=solo_analista)
 def activar(id_modelo: int):
     """Deja activo el modelo elegido y recalcula las predicciones de todas las unidades."""
     return servicios.activar_modelo(id_modelo)

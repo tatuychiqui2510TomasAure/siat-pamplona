@@ -1,11 +1,10 @@
 """POST /api/prediccion/simular (vista Simulador)."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
 from app.backend import servicios
 from app.backend.esquemas import SimulacionIn, SimulacionOut
-from app.backend.seguridad import SOLO_ANALISTA, requiere_rol
 
-router = APIRouter(prefix="/prediccion", tags=["Predicción"], dependencies=[Depends(requiere_rol(*SOLO_ANALISTA))])
+router = APIRouter(prefix="/prediccion", tags=["Predicción"])
 
 
 @router.post("/simular", response_model=SimulacionOut, summary="Simular un escenario")

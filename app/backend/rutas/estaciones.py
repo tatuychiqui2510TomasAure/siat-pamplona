@@ -1,13 +1,12 @@
 """GET /api/estaciones/{codigo}/precipitacion: serie de tiempo de lluvia."""
 import datetime as dt
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Query
 
 from app.backend import servicios
 from app.backend.esquemas import Agregacion, SeriePrecipitacion
-from app.backend.seguridad import TODOS, requiere_rol
 
-router = APIRouter(prefix="/estaciones", tags=["Series de tiempo"], dependencies=[Depends(requiere_rol(*TODOS))])
+router = APIRouter(prefix="/estaciones", tags=["Series de tiempo"])
 
 
 @router.get(

@@ -42,7 +42,7 @@ def test_login_sin_campos_responde_422(cliente):
 
 
 def test_token_invalido_responde_401(cliente):
-    r = cliente.get("/api/unidades", headers={"Authorization": "Bearer esto-no-es-un-token"})
+    r = cliente.get("/api/datos/carga/1", headers={"Authorization": "Bearer esto-no-es-un-token"})
     assert r.status_code == 401
     assert r.json()["detail"] == "Token inválido"
 
@@ -53,7 +53,7 @@ def test_token_vencido_responde_401(cliente):
          "exp": dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)},
         config.SECRET_KEY, algorithm=config.ALGORITMO_JWT,
     )
-    r = cliente.get("/api/unidades", headers={"Authorization": f"Bearer {vencido}"})
+    r = cliente.get("/api/datos/carga/1", headers={"Authorization": f"Bearer {vencido}"})
     assert r.status_code == 401
     assert "expiró" in r.json()["detail"]
 
@@ -64,5 +64,5 @@ def test_token_firmado_con_otra_clave_responde_401(cliente):
          "exp": dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5)},
         "otra-clave-distinta-de-32-caracteres-o-mas", algorithm=config.ALGORITMO_JWT,
     )
-    r = cliente.get("/api/unidades", headers={"Authorization": f"Bearer {falso}"})
+    r = cliente.get("/api/datos/carga/1", headers={"Authorization": f"Bearer {falso}"})
     assert r.status_code == 401

@@ -21,8 +21,8 @@ app = FastAPI(
         "en microcuencas de alta montaña (subcuenca Monteadentro, Pamplona).\n\n"
         "**Modo demo:** las predicciones, SHAP, métricas, grupos y lluvia son de ejemplo. "
         "Cada respuesta lleva la cabecera `X-Datos-Demo: true` mientras sea así.\n\n"
-        "Para probar desde esta página: haga POST /api/auth/login, copie el `access_token` "
-        "y péguelo en el botón **Authorize**."
+        "Las consultas son públicas. Solo entrenar, activar modelos y cargar datos piden sesión de analista: "
+        "haga POST /api/auth/login, copie el `access_token` y péguelo en el botón **Authorize**."
     ),
 )
 

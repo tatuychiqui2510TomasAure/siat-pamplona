@@ -1,11 +1,10 @@
 """GET /api/unidades, GET /api/unidades/{id} y GET /api/eventos (vista Mapa y Ficha)."""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Query
 
 from app.backend import servicios
 from app.backend.esquemas import Clase, ColeccionEventos, ColeccionUnidades, FichaUnidad
-from app.backend.seguridad import TODOS, requiere_rol
 
-router = APIRouter(tags=["Unidades"], dependencies=[Depends(requiere_rol(*TODOS))])
+router = APIRouter(tags=["Unidades"])
 
 
 @router.get("/unidades", response_model=ColeccionUnidades, summary="Unidades como GeoJSON con su predicción")
