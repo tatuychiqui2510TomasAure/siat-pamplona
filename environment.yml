@@ -1,0 +1,51 @@
+# Entorno de conda/miniconda para SIAT-Pamplona.
+#
+#   conda env create -f environment.yml
+#   conda activate siat-pamplona
+#   python -m pip install --force-reinstall --no-deps pyzmq
+#   python -m ipykernel install --user --name siat-pamplona --display-name "Python (SIAT-Pamplona)"
+#
+# Dos arreglos probados el 2026-12-02 en Windows:
+# - BLAS = OpenBLAS: con MKL, imbalanced-learn falla al importar
+#   (OSError 0xc06d007f en threadpoolctl).
+# - pyzmq desde pip: el build de zeromq de conda-forge hace caer el kernel de
+#   Jupyter ("Bad file descriptor ... epoll.cpp").
+name: siat-pamplona
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - libblas=*=*openblas
+  # Datos
+  - pandas
+  - numpy
+  - scipy
+  - openpyxl
+  - xlrd
+  # Geoespacial
+  - geopandas
+  - rasterio
+  - pyproj
+  - shapely
+  # Modelo
+  - scikit-learn
+  - xgboost
+  - imbalanced-learn
+  - shap
+  - joblib
+  # Gráficas
+  - matplotlib
+  - seaborn
+  # Notebooks
+  - jupyterlab
+  - ipykernel
+  - nbformat
+  - nbconvert
+  # API y pruebas
+  - fastapi
+  - uvicorn
+  - httpx
+  - pytest
+  - pip
+  - pip:
+      - tensorflow  # modelos temporales RNN/LSTM (cuaderno 04)

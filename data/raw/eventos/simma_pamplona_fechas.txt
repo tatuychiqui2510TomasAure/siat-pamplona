@@ -1,0 +1,96 @@
+Deslizamiento	08/07/2013	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	07/07/2013	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	13/02/2013	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Flujo	12/01/2012	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	04/10/2011	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	23/04/2011	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	22/04/2011	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	21/04/2011	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+
+
+Tipo de movimiento	Fecha evento	Departamento	Municipio	Vereda
+Deslizamiento	05/06/2024	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	20/04/2024	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	22/05/2023	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	15/05/2023	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	24/04/2023	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	16/03/2022	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	01/02/2022	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	13/07/2021	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	06/07/2021	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	20/12/2020	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	03/05/2017	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	03/05/2017	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Caida	10/03/2015	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	17/08/2012	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	15/05/2012	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	23/04/2012	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	09/04/2012	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	09/04/2012	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	19/05/2006	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	10/07/2004	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Tipo de movimiento	Fecha evento	Departamento	Municipio	Vereda
+Deslizamiento	20/04/2004	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	10/12/2003	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	10/12/2003	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Caida	29/10/2002	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	10/01/2000	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	20/04/1999	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	20/04/1999	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	03/01/1997	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	06/12/1996	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	18/11/1996	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	22/10/1996	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	03/10/1994	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	24/09/1992	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	01/10/1991	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	15/08/1991	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	04/12/1990	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	10/11/1990	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	05/05/1990	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	24/11/1988	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	27/11/1987	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Tipo de movimiento	Fecha evento	Departamento	Municipio	Vereda
+Deslizamiento	03/05/1982	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	22/04/1982	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	09/05/1981	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	08/05/1981	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	07/05/1981	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	22/01/1980	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	02/12/1950	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	04/05/1943	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	21/11/1939	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	08/09/1932	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Flujo	02/03/1932	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+Deslizamiento	27/11/1927	NORTE DE SANTANDER	PAMPLONA	PAMPLONA
+
+Fecha	Nombre del Informe	Escala	Informe	Temáticas
+08/09/2015	Clasificación regional de amenaza relativa de movimientos en masa en Colombia	1500000	Ver metadato	
+Mapa de categorias Zona Norte.
+08/09/2015	Clasificación regional de amenaza relativa de movimientos en masa en Colombia	1500000	Ver metadato	
+Mapa de categorias Zona Sur
+08/09/2015	Mapa Nacional de Amenaza Relativa por Movimientos en Masa. Actualización.	1500000	Ver metadato	
+08/09/2015	Mapa Nacional de Amenaza Relativa por Movimientos en Masa. Actualización. Escala 1:500.000. Plancha 5-06	500000	Ver metadato	
+Mapa de amenaza relativa por movimientos en masa
+08/09/2015	Mapa Nacional de Amenaza Relativa por Movimientos en Masa. Actualización. Escala 1:500.000. Plancha 5-07	500000	Ver metadato	
+Mapa de amenaza relativa por movimientos en masa
+08/09/2015	Mapa de provincias de amenaza relativa por movimientos en masa de Colombia	1500000	Ver metadato	
+Mapa de provincias Zona Norte
+08/09/2015	Mapa de provincias de amenaza relativa por movimientos en masa de Colombia	1500000	Ver metadato	
+Mapa de provincias Zona Sur
+08/09/2015	Mapa y Memoria Explicativa de la Zonificación de la Susceptibilidad y la Amenaza Relativa Por Movimientos en Masa. Escala 1:100.000. Plancha 110 Pamplona	100000	Ver metadato	
+Mapa de Susceptibilidad por Movimientos en Masa
+Mapa de Amenaza Relativa por Movimientos en Masa
+Memoria Explicativa de la Zonificacion
+08/09/2015	Mapa y Memoria Explicativa de la Zonificación de la Susceptibilidad y la Amenaza Relativa Por Movimientos en Masa. Escala 1:100.000. Plancha 111 Toledo	100000	Ver metadato	
+Memoria Explicativa de la Zonificacion
+Mapa de Amenaza Relativa por Movimientos en Masa
+Mapa de Susceptibilidad por Movimientos en Masa
+08/09/2015	Memoria explicativa y mapa geomorfologico aplicado a movimientos en masa. Escala 1:100.000. Plancha 110 Pamplona	100000	Ver metadato	
+Mapa geomorfologico aplicado a movimientos en masa
+Memoria Explicativa
+<Null>
+08/09/2015	Memoria explicativa y mapa geomorfologico aplicado a movimientos en masa. Escala 1:100.000. Plancha 111 Toledo	100000	Ver metadato	
+Memoria Explicativa
+Mapa geomorfologico aplicado a movimientos en masa
+<Null>

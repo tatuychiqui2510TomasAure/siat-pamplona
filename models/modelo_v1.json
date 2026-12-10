@@ -1,0 +1,82 @@
+{
+  "version": "v1",
+  "algoritmo": "xgboost",
+  "fecha": "2026-12-02T18:06:42",
+  "dataset": "dataset_v1.csv",
+  "n_unidades": 160,
+  "variables": [
+    "area_km2",
+    "perimetro_km",
+    "pendiente_media_pct",
+    "melton",
+    "relieve_m",
+    "kc",
+    "factor_forma",
+    "densidad_drenaje",
+    "tc_min",
+    "lluvia_max_24h_mm",
+    "cobertura",
+    "litologia"
+  ],
+  "clases": [
+    "Baja",
+    "Media",
+    "Alta"
+  ],
+  "metricas": {
+    "auc_evento": 0.6191842590694815,
+    "f1_macro": 0.3861261261261261,
+    "f1_por_clase": {
+      "Baja": 0.7117117117117117,
+      "Media": 0.28,
+      "Alta": 0.16666666666666666
+    },
+    "recall_alta": 0.2222222222222222,
+    "auc": 0.623029385742783,
+    "matriz_confusion": {
+      "clases": [
+        "Baja",
+        "Media",
+        "Alta"
+      ],
+      "valores": [
+        [
+          79,
+          18,
+          22
+        ],
+        [
+          12,
+          7,
+          4
+        ],
+        [
+          12,
+          2,
+          4
+        ]
+      ]
+    },
+    "n_particiones": 5
+  },
+  "comparacion": {
+    "regresion_logistica": {
+      "f1_macro": 0.384637008925434,
+      "auc": 0.6457476004274523,
+      "recall_alta": 0.3333333333333333,
+      "auc_evento": 0.6989137118261939
+    },
+    "random_forest": {
+      "f1_macro": 0.3754928252175958,
+      "auc": 0.6151504239199608,
+      "recall_alta": 0.2222222222222222,
+      "auc_evento": 0.6226685796269728
+    },
+    "xgboost": {
+      "f1_macro": 0.3861261261261261,
+      "auc": 0.623029385742783,
+      "recall_alta": 0.2222222222222222,
+      "auc_evento": 0.6191842590694815
+    }
+  }
+}

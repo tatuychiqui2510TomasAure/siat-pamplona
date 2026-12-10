@@ -14,3 +14,4 @@ Thumbs.db
 *.tiff
 *.pptx
 data/raw/**/*.zip
+data/interim/chirps/
