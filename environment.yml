@@ -46,6 +46,9 @@ dependencies:
   - uvicorn
   - httpx
   - pytest
+  - bcrypt
+  - pyjwt
+  - python-multipart
   - pip
   - pip:
       - tensorflow  # modelos temporales RNN/LSTM (cuaderno 04)

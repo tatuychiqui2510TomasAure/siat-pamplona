@@ -15,7 +15,12 @@ import random
 from fastapi import HTTPException
 
 from app.backend import config
-from app.backend import datos_demo as demo
+from app.backend import datos_demo
+
+if config.MODO_DEMO:
+    demo = datos_demo
+else:  # SIAT_MODO_DEMO=0: datos y modelo reales del Área 2 (models/api/datos_reales.json)
+    from app.backend import datos_reales as demo
 from app.backend.esquemas import Clase
 
 CLASES = ("Baja", "Media", "Alta")  # orden fijo de probabilidades y de la matriz de confusión
@@ -61,9 +66,14 @@ def clase_manual(indice: float) -> str:
     return "Media" if indice < 3.75 else "Alta"
 
 
+def codigo_unidad(u: dict) -> str:
+    return u.get("codigo") or f"MC-{u['id']}"
+
+
 def nombre_unidad(u: dict) -> str:
+    base = f"Unidad {u['codigo']}" if u.get("codigo") else f"Microcuenca {u['id']}"
     apodo = u.get("apodo")
-    return f"Microcuenca {u['id']} · {apodo}" if apodo else f"Microcuenca {u['id']}"
+    return f"{base} · {apodo}" if apodo else base
 
 
 def _probabilidades(u: dict) -> dict:
@@ -124,7 +134,7 @@ def coleccion_unidades(clase: Clase | None = None, cuenca: str | None = None) ->
                 "geometry": demo.poligono_geojson(u["id"]),  # TODO(real): ST_AsGeoJSON(ST_Transform(geom, 4326))
                 "properties": {
                     "id": u["id"],
-                    "codigo": f"MC-{u['id']}",
+                    "codigo": codigo_unidad(u),
                     "nombre": nombre_unidad(u),
                     "cuenca": demo.CUENCA,
                     "clase_predicha": u["clase"],
@@ -143,7 +153,7 @@ def coleccion_unidades(clase: Clase | None = None, cuenca: str | None = None) ->
             "unidades_alta": sum(f["properties"]["clase_predicha"] == "Alta" for f in features),
             "modelo_version": modelo["version"],
             "f1_macro": modelo["f1_macro"],
-            "geometria_esquematica": True,
+            "geometria_esquematica": getattr(demo, "GEOMETRIA_ESQUEMATICA", True),
         },
     }
 
@@ -153,7 +163,9 @@ def shap_unidad(u: dict) -> dict:
 
     TODO(real): leer PREDICCION.shap (jsonb) o calcular con shap.TreeExplainer (Área 2).
     """
-    if u["id"] == 2:  # La Piñuela
+    if "shap" in u:  # modo real: SHAP del modelo final (8 variables de mayor aporte)
+        valores = dict(sorted(u["shap"].items(), key=lambda kv: abs(kv[1]), reverse=True)[:8])
+    elif u["id"] == 2:  # La Piñuela
         valores = dict(demo.SHAP_LA_PINUELA)
     else:  # fórmula de juguete del boceto de la interfaz
         s = u["prob"][2] - 0.3
@@ -180,7 +192,7 @@ def ficha_unidad(id_unidad: int) -> dict:
     probs = _probabilidades(u)
     return {
         "id": u["id"],
-        "codigo": f"MC-{u['id']}",
+        "codigo": codigo_unidad(u),
         "nombre": nombre_unidad(u),
         "cuenca": demo.CUENCA,
         "atributos": _atributos_morfometricos(u),
@@ -208,7 +220,10 @@ def eventos_geojson() -> dict:
         "features": [
             {
                 "id": e["id"],
-                "geometry": {"type": "Point", "coordinates": demo.svg_a_lonlat(e["x"], e["y"])},
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": e.get("coordenadas") or demo.svg_a_lonlat(e["x"], e["y"]),
+                },
                 "properties": {k: e[k] for k in ("unidad_id", "tipo", "fecha", "fuente", "descripcion")},
             }
             for e in demo.EVENTOS
@@ -330,7 +345,8 @@ def simular(id_unidad: int | None, cambios: dict) -> dict:
             )
         base_attrs, usados = None, dict(cambios)
 
-    escenario = motor_simulacion(usados)
+    motor = (lambda a: demo.predecir_escenario(a, id_unidad)) if hasattr(demo, "predecir_escenario") else motor_simulacion
+    escenario = motor(usados)
     resultado = {
         "id_unidad": id_unidad,
         "modelo_version": modelo_activo()["version"],
@@ -340,7 +356,7 @@ def simular(id_unidad: int | None, cambios: dict) -> dict:
         "diferencia_puntos": None,
     }
     if base_attrs is not None:
-        base = motor_simulacion(base_attrs)
+        base = motor(base_attrs)
         resultado["base"] = {"clase_predicha": _clase_de(base), "probabilidades": base}
         resultado["diferencia_puntos"] = {c: round((escenario[c] - base[c]) * 100, 1) for c in CLASES}
     return resultado
@@ -348,7 +364,15 @@ def simular(id_unidad: int | None, cambios: dict) -> dict:
 
 # ---------------------------------------------------------------- agrupamiento
 def clusters() -> dict:
-    """TODO(real): leer la tabla CLUSTER (k-means con k elegido por silueta, Área 2)."""
+    """Modo real: k-means sobre el terreno, k por silueta (src/modelo/agrupamiento.py, Área 2).
+    TODO(real): leer la tabla CLUSTER cuando exista la base de datos."""
+    if hasattr(demo, "CLUSTERS"):
+        return {
+            **demo.CLUSTERS,
+            "unidades": [
+                {"id_unidad": u["id"], "grupo": u["grupo"], "es_anomalia": u["anomalia"]} for u in demo.UNIDADES
+            ],
+        }
     grupos = {}
     for u in demo.UNIDADES:
         grupos.setdefault(u["grupo"], []).append(u)
@@ -448,6 +472,9 @@ def _lluvia_diaria_mm(dia: dt.date) -> float:
 
     TODO(real): consultar la tabla PRECIPITACION de la estación 16015020 (IDEAM).
     """
+    if hasattr(demo, "lluvia_diaria_mm"):  # modo real: estación ISER Pamplona
+        valor = demo.lluvia_diaria_mm(dia)
+        return 0.0 if valor is None else round(valor, 1)
     rng = random.Random(dia.toordinal())
     if rng.random() > _PROB_LLUVIA_MES[dia.month]:
         return 0.0

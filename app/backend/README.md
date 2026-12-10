@@ -17,6 +17,19 @@ uvicorn app.backend.main:app --reload
 
 Variables de entorno opcionales (van en `.env`, que no se sube a Git): `SIAT_SECRET_KEY`, `SIAT_MINUTOS_TOKEN`, `SIAT_CORS_ORIGENES` (por defecto `http://localhost:5173,http://localhost:3000`), `SIAT_MODO_DEMO`.
 
+## Modo demo y modo real
+
+- **Demo** (`SIAT_MODO_DEMO=1`, por defecto): datos de ejemplo de `datos_demo.py` (las 9 microcuencas del boceto).
+- **Real** (`SIAT_MODO_DEMO=0`): `datos_reales.py` sirve las 160 unidades del Área 2 con sus geometrías reales, la predicción y el SHAP del modelo final (`models/modelo_final.joblib`), el método manual reconstruido por unidad, los eventos de SIT-NORTE, el agrupamiento k-means y la lluvia real de la estación ISER Pamplona. La simulación usa el modelo final.
+
+```powershell
+$env:SIAT_MODO_DEMO = "0"
+uvicorn app.backend.main:app --reload
+```
+
+Para actualizar los datos reales después de reentrenar: `python -m src.modelo.exportar_api` (regenera `models/api/datos_reales.json`).
+Aún simulado en modo real: el entrenamiento desde la API (`POST /api/modelos/entrenar`), la carga y validación de archivos y los usuarios (falta la base de datos, tarea 3A.2).
+
 ## Usuarios de prueba
 
 | Correo | Clave | Rol |
