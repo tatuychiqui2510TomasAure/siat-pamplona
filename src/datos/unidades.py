@@ -220,6 +220,10 @@ def variables_unidades(dem, dem_lleno, abajo, orden, acc, etiqueta, transform,
     pendiente_pct = np.hypot(gx, gy) * 100
     dist = _distancia_al_desague(abajo, orden, etiqueta, tam, forma)
     drenaje = acc >= umbral_drenaje_celdas
+    # Nacimientos (cauces de orden 1): celdas de cauce a las que no llega ningún otro cauce
+    d_plano = drenaje.ravel()
+    llegan = np.bincount(abajo[d_plano & (abajo >= 0)], minlength=abajo.size)
+    nacimiento = (d_plano & (llegan == 0)).reshape(drenaje.shape)
 
     et = np.where(mascara, etiqueta, 0)
     tabla = pd.DataFrame({
@@ -228,6 +232,7 @@ def variables_unidades(dem, dem_lleno, abajo, orden, acc, etiqueta, transform,
         "pend": pendiente_pct.ravel(),
         "dist": dist,
         "drenaje": drenaje.ravel(),
+        "nacimiento": nacimiento.ravel(),
         "x": (transform.c + (cols + 0.5) * tam).ravel(),
         "y": (transform.f + (filas + 0.5) * transform.e).ravel(),
     })
@@ -242,6 +247,7 @@ def variables_unidades(dem, dem_lleno, abajo, orden, acc, etiqueta, transform,
         "pct_ladera_fuerte": g["pend"].apply(lambda v: 100 * (v > 60).mean()),
         "longitud_flujo_m": g["dist"].max(),
         "celdas_drenaje": g["drenaje"].sum(),
+        "nacimientos": g["nacimiento"].sum(),
         "x": g["x"].mean(),
         "y": g["y"].mean(),
     })
@@ -273,6 +279,10 @@ def variables_unidades(dem, dem_lleno, abajo, orden, acc, etiqueta, transform,
         "densidad_drenaje": r["celdas_drenaje"] * tam / 1000 / area_km2,
         # Kirpich: tc [min] = 0,0195 L^0,77 S^-0,385, con L en m y S en m/m
         "tc_min": 0.0195 * (longitud_km * 1000) ** 0.77 * pendiente_cauce ** -0.385,
+        # Para el método manual y la API (no entran al modelo)
+        "long_cauce_km": longitud_km,
+        "razon_relieve": relieve / 1000 / longitud_km,
+        "coef_torrencialidad": r["nacimientos"] / area_km2,  # cauces de orden 1 por km²
         "x": r["x"],
         "y": r["y"],
     }, index=r.index)
@@ -337,5 +347,6 @@ def construir_unidades(ruta_dem, umbral_unidad_km2=0.25, umbral_grupo_km2=1.0,
     columnas = ["id_unidad", "id_microcuenca", "en_monteadentro", "area_km2", "perimetro_km",
                 "pendiente_media_pct", "melton", "relieve_m", "kc", "factor_forma",
                 "densidad_drenaje", "tc_min", "pendiente_p90_pct", "pct_ladera_fuerte",
+                "long_cauce_km", "razon_relieve", "coef_torrencialidad",
                 "x", "y", "n_eventos", "geometry"]
     return gdf[columnas].reset_index(drop=True)
