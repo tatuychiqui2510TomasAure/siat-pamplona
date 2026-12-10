@@ -51,4 +51,5 @@ dependencies:
   - python-multipart
   - pip
   - pip:
+      - psycopg[binary]  # base de datos (db/cargar_datos.py)
       - tensorflow  # modelos temporales RNN/LSTM (cuaderno 04)
