@@ -7,6 +7,20 @@
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 
+-- Algunas versiones de PostGIS no traen EPSG:9377 (MAGNA-SIRGAS Origen Nacional) en
+-- spatial_ref_sys, y sin él ST_Transform a 4326 falla. Se agrega si falta; requiere permiso
+-- de escritura en spatial_ref_sys (superusuario). Si no lo hay, un superusuario debe correr
+-- este mismo INSERT una vez.
+DO $$
+BEGIN
+    INSERT INTO spatial_ref_sys (srid, auth_name, auth_srid, proj4text)
+    VALUES (9377, 'EPSG', 9377,
+            '+proj=tmerc +lat_0=4 +lon_0=-73 +k=0.9992 +x_0=5000000 +y_0=2000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs')
+    ON CONFLICT (srid) DO NOTHING;
+EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'Sin permiso para agregar EPSG:9377 a spatial_ref_sys; pídelo a un superusuario.';
+END $$;
+
 DROP TABLE IF EXISTS carga, cluster, prediccion, modelo, etiqueta, unidad_evento, evento_historico,
     precipitacion, estacion, atributo_ambiental, unidad_analisis, cuenca, usuario CASCADE;
 DROP TYPE IF EXISTS rol_usuario, clase_susceptibilidad, tipo_evento, estado_carga CASCADE;
