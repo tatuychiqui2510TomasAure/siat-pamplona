@@ -92,9 +92,98 @@ _API_A_MODELO = {
 
 
 @lru_cache(maxsize=1)
-def _modelo():
+def _modelo_final():
     from src.modelo.predecir import cargar_modelo
     return cargar_modelo(MODELO)
+
+
+# Modelo que usan el mapa y el simulador. Arranca con el modelo final; aplicar_modelo() lo cambia.
+_activo = {"modelo": None}
+
+
+def _modelo():
+    return _activo["modelo"] or _modelo_final()
+
+
+# Predicciones con las que arrancó la API (las del modelo final), para volver a ellas.
+_ORIGINAL = {u["id"]: (u["clase"], u["prob"], u.get("shap")) for u in UNIDADES}
+_IMPORTANCIA_ORIGINAL = list(IMPORTANCIA)
+_cache_modelos: dict = {}
+
+
+def _archivo_modelo(m: dict) -> Path | None:
+    """Archivo .joblib de un modelo de la lista: el reentrenado guarda su ruta; los tres de la
+    comparación v2 son el modelo final (Random Forest) y modelo_v2 (XGBoost)."""
+    if m.get("ruta"):
+        return RAIZ / m["ruta"]
+    if m.get("version") == "v2-final" or m["algoritmo"] == "random_forest":
+        return MODELO
+    if m["algoritmo"] == "xgboost":
+        return RAIZ / "models" / "modelo_v2.joblib"
+    return None
+
+
+def _cargar(m: dict):
+    """Carga el modelo; si no tiene archivo (la regresión logística de la comparación) lo ajusta
+    con dataset_v2 y pesos de clase, igual que en la validación."""
+    if m["id"] in _cache_modelos:
+        return _cache_modelos[m["id"]]
+    import pandas as pd
+    from src.modelo.entrenar import COLUMNA_ETIQUETA, _ajustar, codificar_etiquetas, variables_de
+    from src.modelo.predecir import cargar_modelo
+
+    ruta = _archivo_modelo(m)
+    if ruta == MODELO:
+        modelo = _modelo_final()
+    elif ruta is not None and ruta.exists():
+        modelo = cargar_modelo(ruta)
+    else:
+        df = pd.read_csv(RAIZ / "data" / "processed" / "dataset_v2.csv")
+        numericas, categoricas = variables_de(df)
+        modelo = _ajustar(m["algoritmo"], df[numericas + categoricas],
+                          codificar_etiquetas(df[COLUMNA_ETIQUETA]), "pesos")
+    _cache_modelos[m["id"]] = modelo
+    return modelo
+
+
+def aplicar_modelo(m: dict) -> int:
+    """Recalcula clase, probabilidades, SHAP e importancia de todas las unidades con el modelo `m`.
+    Lo llama servicios.activar_modelo; el mapa, la ficha y el simulador pasan a usar este modelo."""
+    import pandas as pd
+    from src.modelo.explicar import valores_shap
+    from src.modelo.exportar_api import A_API, PESO_MANUAL_API
+    from src.modelo.predecir import CLASES, predecir
+
+    modelo = _cargar(m)
+    if modelo is _modelo_final():
+        restaurar()
+        return len(UNIDADES)
+    X = pd.DataFrame([u["atributos_modelo"] for u in UNIDADES])[modelo.variables_siat]
+    pred = predecir(modelo, X)
+    sv, variables = valores_shap(modelo, X)
+    clases = list(getattr(modelo, "classes_", range(len(CLASES))))
+    alta = clases.index(CLASES.index("Alta"))
+    for i, (u, p) in enumerate(zip(UNIDADES, pred)):
+        u["clase"] = p["clase"]
+        u["prob"] = tuple(p["probabilidades"][c] for c in CLASES)
+        u["shap"] = {v: round(float(sv[i, j, alta]), 4) for j, v in enumerate(variables)}
+    imp = abs(sv).sum(axis=2).mean(axis=0)
+    comparables = {v: float(imp[variables.index(v)]) for v in PESO_MANUAL_API}
+    total = sum(comparables.values()) or 1
+    manual = {a: w for a, w, _ in _IMPORTANCIA_ORIGINAL}
+    IMPORTANCIA[:] = [(A_API[v], manual[A_API[v]], round(comparables[v] / total, 3)) for v in PESO_MANUAL_API]
+    _activo["modelo"] = modelo
+    return len(UNIDADES)
+
+
+def restaurar() -> None:
+    """Vuelve a las predicciones del modelo final (las de la base o del archivo exportado)."""
+    for u in UNIDADES:
+        u["clase"], u["prob"], shap = _ORIGINAL[u["id"]]
+        if shap is not None:
+            u["shap"] = shap
+    IMPORTANCIA[:] = _IMPORTANCIA_ORIGINAL
+    _activo["modelo"] = None
 
 
 def _atributos_tipicos() -> dict:

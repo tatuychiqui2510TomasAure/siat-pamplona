@@ -93,6 +93,7 @@ def reentrenar(cur, usuario_id: int | None = None, carpeta=CARPETA) -> dict:
                  Jsonb(m["f1_por_clase"]), m["f1_macro"], m["auc"],
                  Jsonb(m["matriz_confusion"]["valores"]), usuario_id, n_reportes))
     meta["id_modelo"] = cur.fetchone()[0]
+    meta["ruta"] = str(ruta.relative_to(RAIZ)).replace("\\", "/")
     return meta
 
 

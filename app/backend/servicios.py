@@ -46,6 +46,8 @@ def reiniciar_estado() -> None:
         m["estado"] = "listo"
         m["activo"] = m["id"] == demo.MODELO_ACTIVO_INICIAL
         _modelos.append(m)
+    if hasattr(demo, "restaurar"):
+        demo.restaurar()
     _cargas.clear()
     _contadores["carga"] = 1
     _contadores["tarea_entrenamiento"] = 1
@@ -287,10 +289,14 @@ def registrar_modelo(m: dict) -> None:
 
 
 def activar_modelo(id_modelo: int) -> dict:
-    """TODO(real): marcar el modelo activo y recalcular PREDICCION para todas las unidades."""
+    """Marca el modelo activo y, en modo real, recalcula la predicción y el SHAP de todas las unidades
+    con ese modelo (el mapa, la ficha, la importancia y el simulador pasan a usarlo). En modo demo solo
+    cambia la marca. El cambio vive mientras corre la API: al reiniciar vuelve el modelo final."""
     elegido = next((m for m in _modelos if m["id"] == id_modelo), None)
     if elegido is None:
         raise _no_existe("El modelo", id_modelo)
+    if hasattr(demo, "aplicar_modelo"):
+        demo.aplicar_modelo(elegido)
     for m in _modelos:
         m["activo"] = m is elegido
     return {"modelo": _modelo_out(elegido), "predicciones_recalculadas": len(demo.UNIDADES)}

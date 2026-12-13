@@ -85,7 +85,7 @@ export function App() {
     if (selectedUnidadId !== null) {
       getFichaUnidad(selectedUnidadId).then(setFicha);
     }
-  }, [selectedUnidadId]);
+  }, [selectedUnidadId, unidades]); // unidades cambia al activar otro modelo
 
   // Entrenar, activar y cargar datos piden sesión de analista.
   const esAnalista = session?.rol === "analista";

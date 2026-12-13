@@ -96,12 +96,12 @@ def leer(url: str, respaldo: dict) -> dict:
                    for i, u, t, f, fu, d, x, y in cur.fetchall()]
 
         cur.execute("""SELECT id, algoritmo, version, fecha, f1_por_clase, f1_macro, auc, matriz_confusion,
-                              hiperparametros, activo FROM modelo ORDER BY id""")
+                              hiperparametros, activo, ruta_archivo FROM modelo ORDER BY id""")
         modelos = [dict(id=i, algoritmo=a, nombre=nombres_modelo.get(a, a), version=v,
                         fecha=fe.isoformat(timespec="seconds"),
                         f1=[f1[c] for c in ("Baja", "Media", "Alta")], f1_macro=_num(fm), auc=_num(auc),
-                        matriz=mat, hiperparametros=h, activo=act)
-                   for i, a, v, fe, f1, fm, auc, mat, h, act in cur.fetchall()]
+                        matriz=mat, hiperparametros=h, activo=act, ruta=ruta)
+                   for i, a, v, fe, f1, fm, auc, mat, h, act, ruta in cur.fetchall()]
 
         cur.execute("SELECT correo, nombre, rol::text, hash_clave FROM usuario WHERE activo")
         usuarios = {c: dict(correo=c, nombre=n, rol=r, hash_clave=h) for c, n, r, h in cur.fetchall()}

@@ -71,6 +71,7 @@ def reentrenar(usuario: dict = Depends(analista)):
         "id": meta["id_modelo"], "algoritmo": meta["algoritmo"],
         "nombre": f"Random Forest {meta['version']} (con {meta['reportes_incluidos']} reportes)",
         "version": meta["version"], "estado": "listo", "activo": False, "fecha": meta["fecha"],
+        "ruta": meta["ruta"],
         "f1": [m["f1_por_clase"][c] for c in ("Baja", "Media", "Alta")], "f1_macro": m["f1_macro"], "auc": m["auc"],
         "matriz": m["matriz_confusion"]["valores"],
         "hiperparametros": {"balanceo": meta["balanceo"], "reportes_incluidos": meta["reportes_incluidos"]},

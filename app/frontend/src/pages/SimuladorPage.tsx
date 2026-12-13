@@ -8,9 +8,11 @@ import {
   simularLluvia,
 } from "../api/client";
 import { RISK_STYLES, RiskBadge } from "../components/RiskBadge";
+import { SusceptibilityMap } from "../components/SusceptibilityMap";
 import { TopBar } from "../components/TopBar";
 import type {
   Clase,
+  ColeccionEventos,
   ColeccionUnidades,
   FichaUnidad,
   MonitoreoOut,
@@ -80,7 +82,7 @@ export function SimuladorPage({ unidades, serieLluvia, initialUnidadId = 2, onOp
         {modo === "simulacion" ? (
           <ModoSimulacion unidades={unidades} serieLluvia={serieLluvia} initialUnidadId={initialUnidadId} />
         ) : (
-          <ModoMonitoreo />
+          <ModoMonitoreo unidades={unidades} />
         )}
       </main>
     </div>
@@ -508,8 +510,12 @@ function MatrizAlerta({
 
 // ------------------------------------------------------------------ Monitoreo (Open-Meteo)
 
-function ModoMonitoreo() {
+const SIN_EVENTOS = { type: "FeatureCollection", features: [] } as const;
+
+function ModoMonitoreo({ unidades }: { unidades: ColeccionUnidades }) {
   const [datos, setDatos] = useState<MonitoreoOut | null>(null);
+  // Día que pinta el mapa: 0 = hoy, 1..7 = pronóstico, -1 = peor alerta de la semana.
+  const [dia, setDia] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [elegida, setElegida] = useState<number | null>(null);
@@ -536,6 +542,27 @@ function ModoMonitoreo() {
     [datos],
   );
   const detalle = ordenadas.find((u) => u.id_unidad === elegida) ?? ordenadas[0];
+
+  const dias = datos?.unidades[0]?.pronostico.map((d) => d.fecha) ?? [];
+  const alertaDe = (u: MonitoreoOut["unidades"][number]): NivelAlerta =>
+    dia === -1 ? u.peor_alerta_7d : dia === 0 ? u.alerta : (u.pronostico[dia]?.alerta ?? u.alerta);
+  const colores = useMemo(
+    () => Object.fromEntries((datos?.unidades ?? []).map((u) => [u.id_unidad, NIVEL_ESTILO[alertaDe(u)].hex])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [datos, dia],
+  );
+  const detalleHover = useMemo(
+    () =>
+      Object.fromEntries(
+        (datos?.unidades ?? []).map((u) => {
+          const lluvia = dia > 0 ? `${u.pronostico[dia]?.lluvia_mm ?? 0} mm ese día` : `${u.lluvia_72h_mm} mm en 72 h`;
+          return [u.id_unidad, `Alerta ${alertaDe(u)} · ${lluvia}`];
+        }),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [datos, dia],
+  );
+  const conteoDia = ORDEN_NIVEL.map((n) => [n, (datos?.unidades ?? []).filter((u) => alertaDe(u) === n).length] as const);
 
   return (
     <div className="space-y-5">
@@ -575,6 +602,51 @@ function ModoMonitoreo() {
         </p>
       )}
       {error && <p className="rounded-xl bg-red-50 p-4 text-sm font-medium text-red-700">{error}</p>}
+
+      {datos && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-bento">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Mapa de alerta</h3>
+              <p className="text-xs text-slate-500">
+                Cada unidad pintada con su alerta (susceptibilidad × lluvia). Pasa el cursor para ver el código y la
+                lluvia; haz clic para ver el detalle.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {[
+                [-1, "Peor de la semana"],
+                ...dias.map((f, i) => [i, i === 0 ? "Hoy" : f.slice(8) + "/" + f.slice(5, 7)] as const),
+              ].map(([valor, texto]) => (
+                <button
+                  key={valor}
+                  onClick={() => setDia(valor as number)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                    dia === valor ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {texto}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-3">
+            <SusceptibilityMap
+              unidades={unidades}
+              eventos={SIN_EVENTOS as unknown as ColeccionEventos}
+              clusters={null}
+              mode="predicha"
+              showDrainage
+              showEvents={false}
+              selectedId={detalle?.id_unidad ?? null}
+              onSelectUnidad={setElegida}
+              colores={colores}
+              detalleHover={detalleHover}
+              leyenda={conteoDia.map(([n, c]) => ({ texto: `${n} (${c})`, color: NIVEL_ESTILO[n].hex }))}
+            />
+          </div>
+        </section>
+      )}
 
       {datos && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

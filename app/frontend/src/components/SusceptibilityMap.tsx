@@ -24,6 +24,12 @@ interface Props {
   /** Puntos extra (reportes ciudadanos, punto elegido...). */
   marcadores?: Marcador[];
   onSelectMarcador?: (id: number) => void;
+  /** Color por unidad que reemplaza el de la clase (p. ej. la alerta de hoy en Monitoreo). */
+  colores?: Record<number, string>;
+  /** Leyenda que acompaña a `colores`. */
+  leyenda?: Array<{ texto: string; color: string }>;
+  /** Línea extra del recuadro al pasar el cursor, por unidad. */
+  detalleHover?: Record<number, string>;
 }
 
 export interface Marcador {
@@ -59,6 +65,9 @@ export function SusceptibilityMap({
   onPickPoint,
   marcadores = [],
   onSelectMarcador,
+  colores,
+  leyenda,
+  detalleHover,
 }: Props) {
   const [hovered, setHovered] = useState<FeatureUnidad | null>(null);
   // Vista del SVG (viewBox): se mueve arrastrando con el clic sostenido y se acerca con la rueda.
@@ -202,6 +211,7 @@ export function SusceptibilityMap({
   }, [clusters]);
 
   const getFill = (f: FeatureUnidad) => {
+    if (colores) return colores[f.id] ?? "#CBD5E1";
     if (mode === "predicha") return RISK_STYLES[f.properties.clase_predicha].fill;
     if (mode === "manual") return RISK_STYLES[f.properties.clase_manual].fill;
     const cl = clusterLookup.get(f.id);
@@ -243,7 +253,16 @@ export function SusceptibilityMap({
 
       {/* Leyenda flotante */}
       <div className="absolute bottom-3 left-3 z-10 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-xs shadow-sm backdrop-blur">
-        {mode !== "clusters" ? (
+        {leyenda ? (
+          <div className="flex flex-wrap items-center gap-3">
+            {leyenda.map((l) => (
+              <span key={l.texto} className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: l.color }} />
+                {l.texto}
+              </span>
+            ))}
+          </div>
+        ) : mode !== "clusters" ? (
           <div className="flex flex-wrap items-center gap-3">
             {(["Baja", "Media", "Alta"] as const).map((c) => (
               <span key={c} className="inline-flex items-center gap-1.5 font-medium text-slate-700">
@@ -427,6 +446,11 @@ export function SusceptibilityMap({
             <span>Manual ({hovered.properties.indice_manual.toFixed(2)}):</span>
             <span className="font-semibold">{hovered.properties.clase_manual}</span>
           </div>
+          {detalleHover?.[hovered.id] && (
+            <p className="mt-1.5 border-t border-slate-100 pt-1.5 text-xs font-semibold text-slate-800">
+              {detalleHover[hovered.id]}
+            </p>
+          )}
         </div>
       )}
     </div>
