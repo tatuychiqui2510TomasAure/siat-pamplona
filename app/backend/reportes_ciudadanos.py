@@ -31,7 +31,7 @@ CODIGO_ISER = config.CODIGO_ESTACION
 REGLA = "0 eventos = Baja, 1 = Media, 2 o más = Alta"
 
 CAMPOS = ("id, tipo::text, fecha_evento, descripcion, contacto, lat, lon, unidad_id, estado::text, cruce, "
-          "fecha_reporte, fecha_revision, nota_revision, evento_id")
+          "fecha_reporte, fecha_revision, nota_revision, evento_id, fuente")
 
 
 def _conectar():
@@ -48,7 +48,7 @@ def _conectar():
 
 def _fila(r, publico: bool = False) -> dict:
     d = dict(zip(["id", "tipo", "fecha_evento", "descripcion", "contacto", "lat", "lon", "unidad_id", "estado",
-                  "cruce", "fecha_reporte", "fecha_revision", "nota_revision", "evento_id"], r))
+                  "cruce", "fecha_reporte", "fecha_revision", "nota_revision", "evento_id", "fuente"], r))
     for k in ("lat", "lon"):
         d[k] = float(d[k])
     for k in ("fecha_evento", "fecha_reporte", "fecha_revision"):
@@ -115,7 +115,7 @@ def cruzar(cur, unidad_id: int, fecha: dt.date, lat: float, lon: float) -> dict:
 # ------------------------------------------------------------------ operaciones
 
 def crear(tipo: str, fecha_evento: dt.date, lat: float, lon: float, descripcion: str | None,
-          contacto: str | None) -> dict:
+          contacto: str | None, fuente: str = "ciudadano", id_externo: str | None = None) -> dict:
     if fecha_evento > dt.date.today():
         raise HTTPException(422, "La fecha del evento no puede ser futura")
     with _conectar() as con, con.cursor() as cur:
@@ -128,12 +128,17 @@ def crear(tipo: str, fecha_evento: dt.date, lat: float, lon: float, descripcion:
         unidad_id = fila[0]
         cruce = cruzar(cur, unidad_id, fecha_evento, lat, lon)
         cur.execute(f"""INSERT INTO reporte_ciudadano (tipo, fecha_evento, descripcion, contacto, lat, lon, geom,
-                                                       unidad_id, cruce)
+                                                       unidad_id, cruce, fuente, id_externo)
                         VALUES (%s, %s, %s, %s, %s, %s, ST_Transform(ST_SetSRID(ST_MakePoint(%s, %s), 4326), {CRS}),
-                                %s, %s)
+                                %s, %s, %s, %s)
+                        ON CONFLICT DO NOTHING
                         RETURNING {CAMPOS}""",
-                    (tipo, fecha_evento, descripcion, contacto, lat, lon, lon, lat, unidad_id, Jsonb(cruce)))
-        creado = _fila(cur.fetchone(), publico=True)
+                    (tipo, fecha_evento, descripcion, contacto, lat, lon, lon, lat, unidad_id, Jsonb(cruce),
+                     fuente, id_externo))
+        fila = cur.fetchone()
+        if fila is None:
+            raise HTTPException(409, "Ese evento ya estaba importado")
+        creado = _fila(fila, publico=True)
         con.commit()
     return creado
 
@@ -200,3 +205,30 @@ def conteo() -> dict:
         cur.execute("SELECT estado::text, count(*) FROM reporte_ciudadano GROUP BY estado")
         c = dict(cur.fetchall())
     return {e: c.get(e, 0) for e in ("pendiente_revision", "aprobado", "rechazado")}
+
+
+def importar_ambee(dias: int = 30) -> dict:
+    """Trae los eventos de Ambee cercanos y deja como pendientes los que caen en el área de estudio."""
+    from app.backend import ambee
+
+    crudos = ambee.consultar(dias)
+    resumen = {"recibidos": len(crudos), "nuevos": 0, "ya_importados": 0, "fuera_del_area": 0,
+               "tipo_no_aplica": 0, "ids": []}
+    for e in crudos:
+        n = ambee.normalizar(e)
+        if n is None:
+            resumen["tipo_no_aplica"] += 1
+            continue
+        try:
+            r = crear(n["tipo"], min(n["fecha_evento"], dt.date.today()), n["lat"], n["lon"], n["descripcion"], None,
+                      fuente="ambee", id_externo=n["id_externo"])
+            resumen["nuevos"] += 1
+            resumen["ids"].append(r["id"])
+        except HTTPException as error:
+            if error.status_code == 409:
+                resumen["ya_importados"] += 1
+            elif error.status_code == 422:
+                resumen["fuera_del_area"] += 1
+            else:
+                raise
+    return resumen

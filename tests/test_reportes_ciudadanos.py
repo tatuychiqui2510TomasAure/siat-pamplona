@@ -38,3 +38,19 @@ def test_las_versiones_no_se_sobrescriben(tmp_path):
     (tmp_path / "modelo_v2.1.joblib").write_bytes(b"")
     (tmp_path / "modelo_v2.3.joblib").write_bytes(b"")
     assert siguiente_version(tmp_path) == "v2.4"
+
+
+def test_ambee_solo_tipos_que_aplican():
+    from app.backend import ambee
+    ls = ambee.normalizar({"event_type": "LS", "lat": 7.38, "lng": -72.62, "date": "2026-12-01 10:00:00",
+                           "event_id": "x1", "event_name": "Landslide"})
+    assert ls["tipo"] == "remocion" and ls["id_externo"] == "x1"
+    assert ambee.normalizar({"event_type": "EQ", "lat": 7.38, "lng": -72.62, "date": "2026-12-01"}) is None
+    assert ambee.normalizar({"event_type": "FL", "lat": "sin dato", "lng": -72.62, "date": "2026-12-01"}) is None
+
+
+def test_ambee_sin_llave_avisa(monkeypatch, h_analista):
+    from app.backend import ambee
+    monkeypatch.setattr(ambee, "llave", lambda: None)
+    r = cliente.post("/api/reportes-ciudadanos/importar-ambee", headers=h_analista)
+    assert r.status_code in (503,) and "AMBEE_API_KEY" in r.json()["detail"]

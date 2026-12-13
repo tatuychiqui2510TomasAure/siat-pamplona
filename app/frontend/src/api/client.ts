@@ -10,6 +10,7 @@ import type {
   EntrenamientoOut,
   FichaUnidad,
   ImportanciaVariable,
+  ImportacionAmbee,
   ListaReportes,
   LoginIn,
   ReentrenamientoOut,
@@ -232,6 +233,10 @@ export async function revisarReporte(id: number, aprobar: boolean, nota?: string
     method: "POST",
     body: JSON.stringify({ nota: nota || null }),
   });
+}
+
+export async function importarAmbee(): Promise<ImportacionAmbee> {
+  return await request<ImportacionAmbee>("/reportes-ciudadanos/importar-ambee", { method: "POST" });
 }
 
 export async function reentrenarConReportes(): Promise<ReentrenamientoOut> {

@@ -413,6 +413,7 @@ export interface ReporteCiudadano {
   fecha_revision: string | null;
   nota_revision: string | null;
   evento_id: number | null;
+  fuente: "ciudadano" | "ambee";
   etiqueta_unidad?: Clase | null;
 }
 
@@ -430,4 +431,12 @@ export interface ReentrenamientoOut {
   auc: number | null;
   recall_alta: number;
   modelo_base: { version: string; f1_macro: number; auc: number };
+}
+
+export interface ImportacionAmbee {
+  recibidos: number;
+  nuevos: number;
+  ya_importados: number;
+  fuera_del_area: number;
+  tipo_no_aplica: number;
 }

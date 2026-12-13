@@ -47,6 +47,13 @@ def rechazar(id_reporte: int, entrada: RevisionIn | None = None, usuario: dict =
     return rc.revisar(id_reporte, False, usuario["correo"], entrada.nota if entrada else None)
 
 
+@router.post("/importar-ambee", summary="Traer eventos recientes de Ambee a la cola de revisión (analista)")
+def importar_ambee(dias: int = 30, _=Depends(analista)):
+    """Usa la API gratuita de desastres de Ambee (llave AMBEE_API_KEY en .env). Los eventos que caen en el
+    área de estudio quedan como pendientes con fuente 'ambee'; no se importan dos veces."""
+    return rc.importar_ambee(min(max(dias, 1), 30))
+
+
 @router.post("/reentrenar", summary="Reentrenar con los reportes aprobados y guardar una versión nueva (analista)")
 def reentrenar(usuario: dict = Depends(analista)):
     """Entrena el mismo algoritmo del modelo final con dataset_v2 + eventos aprobados y lo guarda como
