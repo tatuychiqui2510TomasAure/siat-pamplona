@@ -38,7 +38,7 @@ def llave() -> str | None:
     return None
 
 
-def consultar(dias: int = 30) -> list[dict]:
+def consultar(dias: int = 29) -> list[dict]:
     clave = llave()
     if not clave:
         raise HTTPException(503, "Falta AMBEE_API_KEY en el archivo .env")
@@ -55,6 +55,8 @@ def consultar(dias: int = 30) -> list[dict]:
     except urllib.error.HTTPError as error:
         if error.code == 404:  # Ambee responde 404 cuando no hay eventos en la zona
             return []
+        if error.code == 400 and "older than one month" in error.read().decode("utf-8", "ignore"):
+            raise HTTPException(422, "Ambee gratis solo da el último mes (máximo 29 días)") from error
         raise HTTPException(502, f"Ambee respondió {error.code}") from error
     except OSError as error:
         raise HTTPException(503, f"No se pudo consultar Ambee: {error}") from error

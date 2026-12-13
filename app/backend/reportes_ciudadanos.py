@@ -207,7 +207,7 @@ def conteo() -> dict:
     return {e: c.get(e, 0) for e in ("pendiente_revision", "aprobado", "rechazado")}
 
 
-def importar_ambee(dias: int = 30) -> dict:
+def importar_ambee(dias: int = 29) -> dict:
     """Trae los eventos de Ambee cercanos y deja como pendientes los que caen en el área de estudio."""
     from app.backend import ambee
 

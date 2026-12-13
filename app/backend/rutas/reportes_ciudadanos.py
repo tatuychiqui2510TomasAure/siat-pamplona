@@ -48,10 +48,10 @@ def rechazar(id_reporte: int, entrada: RevisionIn | None = None, usuario: dict =
 
 
 @router.post("/importar-ambee", summary="Traer eventos recientes de Ambee a la cola de revisión (analista)")
-def importar_ambee(dias: int = 30, _=Depends(analista)):
+def importar_ambee(dias: int = 29, _=Depends(analista)):
     """Usa la API gratuita de desastres de Ambee (llave AMBEE_API_KEY en .env). Los eventos que caen en el
     área de estudio quedan como pendientes con fuente 'ambee'; no se importan dos veces."""
-    return rc.importar_ambee(min(max(dias, 1), 30))
+    return rc.importar_ambee(min(max(dias, 1), 29))
 
 
 @router.post("/reentrenar", summary="Reentrenar con los reportes aprobados y guardar una versión nueva (analista)")
