@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as EventoPuntero } from "react";
 import { AlertTriangle, Compass, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import type {
   ClustersOut,
@@ -21,6 +21,16 @@ interface Props {
   onSelectUnidad: (id: number) => void;
 }
 
+interface Vista {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const ZOOM_MAX = 8;
+const ZOOM_ETIQUETAS = 2.2;
+
 const CLUSTER_COLORS = ["#DC2626", "#D97706", "#0D9488", "#2563EB", "#7C3AED"];
 
 export function SusceptibilityMap({
@@ -34,7 +44,11 @@ export function SusceptibilityMap({
   onSelectUnidad,
 }: Props) {
   const [hovered, setHovered] = useState<FeatureUnidad | null>(null);
-  const [zoom, setZoom] = useState(1);
+  // Vista del SVG (viewBox): se mueve arrastrando con el clic sostenido y se acerca con la rueda.
+  const [vista, setVista] = useState<Vista | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const arrastre = useRef<{ x: number; y: number; vista: Vista; movido: boolean } | null>(null);
+  const [arrastrando, setArrastrando] = useState(false);
 
   const projection = useMemo(() => {
     const allCoords = unidades.features.flatMap((f) => f.geometry.coordinates[0]);
@@ -45,8 +59,8 @@ export function SusceptibilityMap({
     const minLat = Math.min(...lats);
     const maxLat = Math.max(...lats);
 
-    const width = 760;
-    const height = 470;
+    const width = 900;
+    const height = 560;
     const pad = 42;
     const spanLon = Math.max(maxLon - minLon, 0.001);
     const spanLat = Math.max(maxLat - minLat, 0.001);
@@ -59,6 +73,98 @@ export function SusceptibilityMap({
 
     return { width, height, project };
   }, [unidades]);
+
+  const base: Vista = { x: 0, y: 0, w: projection.width, h: projection.height };
+  const v = vista ?? base;
+  const zoom = base.w / v.w;
+
+  // Convierte un punto de la pantalla a coordenadas del SVG.
+  const aSvg = (clientX: number, clientY: number, ref: Vista) => {
+    const rect = svgRef.current!.getBoundingClientRect();
+    // El SVG usa preserveAspectRatio="xMidYMid meet": misma escala en x e y.
+    const escala = Math.min(rect.width / ref.w, rect.height / ref.h);
+    const offX = (rect.width - ref.w * escala) / 2;
+    const offY = (rect.height - ref.h * escala) / 2;
+    return {
+      x: ref.x + (clientX - rect.left - offX) / escala,
+      y: ref.y + (clientY - rect.top - offY) / escala,
+      escala,
+    };
+  };
+
+  const acotar = (nueva: Vista): Vista => {
+    const w = Math.min(base.w, Math.max(base.w / ZOOM_MAX, nueva.w));
+    const h = (w * base.h) / base.w;
+    // Deja salir el mapa hasta la mitad de la vista, no más.
+    const x = Math.min(base.w - w / 2, Math.max(-w / 2, nueva.x));
+    const y = Math.min(base.h - h / 2, Math.max(-h / 2, nueva.y));
+    return { x, y, w, h };
+  };
+
+  const acercar = (factor: number, centro?: { x: number; y: number }) => {
+    const c = centro ?? { x: v.x + v.w / 2, y: v.y + v.h / 2 };
+    const w = v.w / factor;
+    const h = v.h / factor;
+    setVista(acotar({ x: c.x - ((c.x - v.x) / v.w) * w, y: c.y - ((c.y - v.y) / v.h) * h, w, h }));
+  };
+
+  // La rueda acerca hacia el cursor. Se registra a mano para poder llamar preventDefault (React la marca pasiva).
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const alGirar = (e: WheelEvent) => {
+      e.preventDefault();
+      setVista((actual) => {
+        const ref = actual ?? base;
+        const p = aSvg(e.clientX, e.clientY, ref);
+        const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+        const w = ref.w / factor;
+        const h = ref.h / factor;
+        return acotar({ x: p.x - ((p.x - ref.x) / ref.w) * w, y: p.y - ((p.y - ref.y) / ref.h) * h, w, h });
+      });
+    };
+    svg.addEventListener("wheel", alGirar, { passive: false });
+    return () => svg.removeEventListener("wheel", alGirar);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projection]);
+
+  const alPresionar = (e: EventoPuntero<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    arrastre.current = { x: e.clientX, y: e.clientY, vista: v, movido: false };
+  };
+
+  const alMover = (e: EventoPuntero<SVGSVGElement>) => {
+    const a = arrastre.current;
+    if (!a) return;
+    const dx = e.clientX - a.x;
+    const dy = e.clientY - a.y;
+    if (!a.movido && Math.hypot(dx, dy) < 4) return; // umbral: un clic corto sigue seleccionando
+    if (!a.movido) {
+      a.movido = true;
+      setArrastrando(true);
+      setHovered(null);
+      svgRef.current?.setPointerCapture(e.pointerId);
+    }
+    const { escala } = aSvg(e.clientX, e.clientY, a.vista);
+    setVista(acotar({ ...a.vista, x: a.vista.x - dx / escala, y: a.vista.y - dy / escala }));
+  };
+
+  const alSoltar = (e: EventoPuntero<SVGSVGElement>) => {
+    if (arrastre.current?.movido) svgRef.current?.releasePointerCapture(e.pointerId);
+    // Se limpia después del click, para que el click que cierra un arrastre no seleccione una unidad.
+    setTimeout(() => {
+      arrastre.current = null;
+    }, 0);
+    setArrastrando(false);
+  };
+
+  const seleccionar = (id: number) => {
+    if (arrastre.current?.movido) return;
+    onSelectUnidad(id);
+  };
+
+  // Los números de unidad solo se ven con zoom (o en la unidad bajo el cursor o seleccionada).
+  const mostrarEtiquetas = zoom >= ZOOM_ETIQUETAS;
 
   const clusterLookup = useMemo(() => {
     const map = new Map<number, { grupo: number; es_anomalia: boolean }>();
@@ -78,21 +184,21 @@ export function SusceptibilityMap({
       {/* Controles de zoom */}
       <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5 rounded-xl border border-slate-200/90 bg-white/90 p-1.5 shadow-sm backdrop-blur">
         <button
-          onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}
+          onClick={() => acercar(1.4)}
           className="rounded-lg p-1.5 text-slate-700 hover:bg-slate-100"
           title="Acercar"
         >
           <ZoomIn className="h-4 w-4" />
         </button>
         <button
-          onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.15).toFixed(2)))}
+          onClick={() => acercar(1 / 1.4)}
           className="rounded-lg p-1.5 text-slate-700 hover:bg-slate-100"
           title="Alejar"
         >
           <ZoomOut className="h-4 w-4" />
         </button>
         <button
-          onClick={() => setZoom(1)}
+          onClick={() => setVista(null)}
           className="rounded-lg p-1.5 text-slate-700 hover:bg-slate-100"
           title="Restablecer vista"
         >
@@ -144,6 +250,11 @@ export function SusceptibilityMap({
         )}
       </div>
 
+      {/* Ayuda de navegación */}
+      <div className="pointer-events-none absolute left-3 top-11 z-10 rounded-lg bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-500 backdrop-blur">
+        Arrastra para mover · rueda para acercar · {zoom.toFixed(1)}×
+      </div>
+
       {/* Nota de esquema */}
       {unidades.meta.geometria_esquematica && (
         <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
@@ -152,11 +263,16 @@ export function SusceptibilityMap({
       )}
 
       {/* Canvas SVG GeoJSON */}
-      <div className="flex items-center justify-center overflow-auto p-2">
+      <div className="p-2">
         <svg
-          viewBox={`0 0 ${projection.width} ${projection.height}`}
-          style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
-          className="h-[380px] w-full transition-transform duration-200 sm:h-[430px]"
+          ref={svgRef}
+          viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`}
+          preserveAspectRatio="xMidYMid meet"
+          onPointerDown={alPresionar}
+          onPointerMove={alMover}
+          onPointerUp={alSoltar}
+          onPointerCancel={alSoltar}
+          className={`h-[480px] w-full touch-none select-none sm:h-[600px] ${arrastrando ? "cursor-grabbing" : "cursor-grab"}`}
         >
           {/* Cuadrícula topográfica sutil */}
           <defs>
@@ -164,7 +280,7 @@ export function SusceptibilityMap({
               <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#CBD5E1" strokeWidth="0.45" strokeOpacity="0.55" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#topo-grid)" />
+          <rect x={-base.w} y={-base.h} width={base.w * 3} height={base.h * 3} fill="url(#topo-grid)" />
 
           {/* Polígonos de microcuencas */}
           {unidades.features.map((f) => {
@@ -178,9 +294,9 @@ export function SusceptibilityMap({
             return (
               <g
                 key={f.id}
-                className="cursor-pointer transition-opacity"
-                onClick={() => onSelectUnidad(f.id)}
-                onMouseEnter={() => setHovered(f)}
+                className={arrastrando ? "" : "cursor-pointer"}
+                onClick={() => seleccionar(f.id)}
+                onMouseEnter={() => !arrastrando && setHovered(f)}
                 onMouseLeave={() => setHovered(null)}
               >
                 <path
@@ -188,18 +304,21 @@ export function SusceptibilityMap({
                   fill={getFill(f)}
                   fillOpacity={hovered?.id === f.id || isSelected ? 0.92 : 0.78}
                   stroke={isSelected ? "#0F172A" : "#FFFFFF"}
-                  strokeWidth={isSelected ? 3 : 1.6}
+                  strokeWidth={(isSelected ? 3 : 1.6) / Math.sqrt(zoom)}
                   className="transition-all duration-150"
                 />
-                <text
-                  x={cx}
-                  y={cy}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className="pointer-events-none select-none fill-white text-[13px] font-extrabold drop-shadow"
-                >
-                  {f.id}
-                </text>
+                {(mostrarEtiquetas || hovered?.id === f.id || isSelected) && (
+                  <text
+                    x={cx}
+                    y={cy}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={13 / Math.sqrt(zoom)}
+                    className="pointer-events-none select-none fill-white font-extrabold drop-shadow"
+                  >
+                    {f.id}
+                  </text>
+                )}
                 {isAnomalia && (
                   <g transform={`translate(${cx + 12}, ${cy - 14})`}>
                     <circle r="9" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
@@ -214,7 +333,7 @@ export function SusceptibilityMap({
 
           {/* Red de drenaje simulada sobre cauce principal */}
           {showDrainage && (
-            <g fill="none" stroke="#0284C7" strokeLinecap="round" strokeOpacity="0.8">
+            <g fill="none" stroke="#0284C7" strokeLinecap="round" strokeOpacity="0.8" transform={`scale(${projection.width / 760} ${projection.height / 470})`}>
               <path d="M 590 120 Q 480 210 385 260 T 145 390" strokeWidth="3.2" />
               <path d="M 410 150 Q 405 215 385 260" strokeWidth="2" />
               <path d="M 275 190 Q 305 265 260 325" strokeWidth="1.8" />
@@ -228,7 +347,7 @@ export function SusceptibilityMap({
               const [x, y] = projection.project(ev.geometry.coordinates);
               return (
                 <g key={ev.id} className="pointer-events-none">
-                  <circle cx={x} cy={y} r="6.5" fill="#0F172A" stroke="#FFFFFF" strokeWidth="2" />
+                  <circle cx={x} cy={y} r={6.5 / Math.sqrt(zoom)} fill="#0F172A" stroke="#FFFFFF" strokeWidth={2 / Math.sqrt(zoom)} />
                 </g>
               );
             })}

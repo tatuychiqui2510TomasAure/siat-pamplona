@@ -167,7 +167,7 @@ export function MapaPage({ unidades, eventos, clusters, onOpenMenu, onOpenFicha 
 
         {/* Mapa + Tabla de prioridad */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-8">
             <SusceptibilityMap
               unidades={unidades}
               eventos={eventos}
@@ -183,7 +183,7 @@ export function MapaPage({ unidades, eventos, clusters, onOpenMenu, onOpenFicha 
             />
           </div>
 
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-bento lg:col-span-5">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-bento lg:col-span-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
