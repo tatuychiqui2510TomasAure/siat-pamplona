@@ -199,10 +199,12 @@ def _agente_base():
     llave = _env("GOOGLE_API_KEY")
     if not llave:
         raise HTTPException(503, "El asistente necesita GOOGLE_API_KEY en el archivo .env")
+    # Pocos reintentos: si el modelo principal está saturado (503) se pasa rápido al de respaldo
+    # en vez de esperar minutos reintentando.
     principal = ChatGoogleGenerativeAI(model=_env("SIAT_LLM_MODELO", MODELO), google_api_key=llave,
-                                       temperature=0.2)
+                                       temperature=0.2, max_retries=1, timeout=40)
     respaldo = ChatGoogleGenerativeAI(model=_env("SIAT_LLM_RESPALDO", RESPALDO), google_api_key=llave,
-                                      temperature=0.2)
+                                      temperature=0.2, max_retries=2, timeout=40)
     return create_agent, principal, [ModelFallbackMiddleware(respaldo),
                                      ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")]
 
