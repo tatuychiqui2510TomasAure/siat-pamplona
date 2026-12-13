@@ -1,7 +1,9 @@
 import {
   Activity,
   Cpu,
+  ClipboardCheck,
   Database,
+  Megaphone,
   FileText,
   LogIn,
   LogOut,
@@ -12,7 +14,7 @@ import {
 } from "lucide-react";
 import type { Rol } from "../types/api";
 
-export type ViewId = "mapa" | "ficha" | "modelos" | "datos" | "simulador";
+export type ViewId = "mapa" | "ficha" | "modelos" | "datos" | "simulador" | "reportar" | "revision";
 
 interface NavItem {
   id: ViewId;
@@ -28,6 +30,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: "modelos", num: "03", label: "Modelos", icon: Cpu, roles: ["publico", "admin", "analista", "consulta"] },
   { id: "datos", num: "04", label: "Datos", icon: Database, roles: ["analista"] },
   { id: "simulador", num: "05", label: "Simulador", icon: SlidersHorizontal, roles: ["publico", "admin", "analista", "consulta"] },
+  { id: "reportar", num: "06", label: "Reportar evento", icon: Megaphone, roles: ["publico", "admin", "analista", "consulta"] },
+  { id: "revision", num: "07", label: "Revisión de reportes", icon: ClipboardCheck, roles: ["analista"] },
 ];
 
 interface Props {

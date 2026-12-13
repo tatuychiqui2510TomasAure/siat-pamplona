@@ -20,6 +20,8 @@ import { FichaUnidadPage } from "./pages/FichaUnidadPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MapaPage } from "./pages/MapaPage";
 import { ModelosPage } from "./pages/ModelosPage";
+import { ReportarPage } from "./pages/ReportarPage";
+import { RevisionPage } from "./pages/RevisionPage";
 import { SimuladorPage } from "./pages/SimuladorPage";
 import type {
   CargaOut,
@@ -115,7 +117,7 @@ export function App() {
     );
   }
 
-  const safeView: ViewId = !esAnalista && view === "datos" ? "mapa" : view;
+  const safeView: ViewId = !esAnalista && (view === "datos" || view === "revision") ? "mapa" : view;
 
   return (
     <div className="flex min-h-screen bg-[#F4F7F5]">
@@ -194,6 +196,19 @@ export function App() {
               });
               setCargas((prev) => [resultado, ...prev.filter((c) => c.id !== resultado.id)]);
             }}
+          />
+        )}
+
+        {safeView === "reportar" && (
+          <ReportarPage unidades={unidades} eventos={eventos} onOpenMenu={() => setMobileMenu(true)} />
+        )}
+
+        {safeView === "revision" && esAnalista && (
+          <RevisionPage
+            unidades={unidades}
+            eventos={eventos}
+            onOpenMenu={() => setMobileMenu(true)}
+            onModelosCambiados={loadCore}
           />
         )}
 

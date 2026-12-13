@@ -67,6 +67,9 @@ def cargar(url=None):
 
     with psycopg.connect(url, autocommit=False) as con, con.cursor() as cur:
         cur.execute((RAIZ / "db/esquema.sql").read_text(encoding="utf-8"))
+        # Cambios posteriores al esquema (centroides, reportes ciudadanos...). Son idempotentes.
+        for migracion in sorted((RAIZ / "db/migraciones").glob("*.sql")):
+            cur.execute(migracion.read_text(encoding="utf-8"))
 
         for u in USUARIOS.values():
             cur.execute("INSERT INTO usuario (nombre, correo, hash_clave, rol) VALUES (%s,%s,%s,%s)",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as EventoPuntero } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as EventoPuntero, type MouseEvent as EventoRaton } from "react";
 import { AlertTriangle, Compass, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import type {
   ClustersOut,
@@ -19,6 +19,20 @@ interface Props {
   showEvents: boolean;
   selectedId: number | null;
   onSelectUnidad: (id: number) => void;
+  /** Si se da, un clic en el mapa entrega la coordenada (lon, lat) en vez de elegir la unidad. */
+  onPickPoint?: (lon: number, lat: number) => void;
+  /** Puntos extra (reportes ciudadanos, punto elegido...). */
+  marcadores?: Marcador[];
+  onSelectMarcador?: (id: number) => void;
+}
+
+export interface Marcador {
+  id: number;
+  lon: number;
+  lat: number;
+  color: string;
+  titulo: string;
+  resaltado?: boolean;
 }
 
 interface Vista {
@@ -42,6 +56,9 @@ export function SusceptibilityMap({
   showEvents,
   selectedId,
   onSelectUnidad,
+  onPickPoint,
+  marcadores = [],
+  onSelectMarcador,
 }: Props) {
   const [hovered, setHovered] = useState<FeatureUnidad | null>(null);
   // Vista del SVG (viewBox): se mueve arrastrando con el clic sostenido y se acerca con la rueda.
@@ -71,7 +88,12 @@ export function SusceptibilityMap({
       return [x, y];
     };
 
-    return { width, height, project };
+    const invert = (x: number, y: number): [number, number] => [
+      minLon + ((x - pad) / (width - pad * 2)) * spanLon,
+      minLat + ((height - pad - y) / (height - pad * 2)) * spanLat,
+    ];
+
+    return { width, height, project, invert };
   }, [unidades]);
 
   const base: Vista = { x: 0, y: 0, w: projection.width, h: projection.height };
@@ -159,8 +181,15 @@ export function SusceptibilityMap({
   };
 
   const seleccionar = (id: number) => {
-    if (arrastre.current?.movido) return;
+    if (arrastre.current?.movido || onPickPoint) return;
     onSelectUnidad(id);
+  };
+
+  const alHacerClic = (e: EventoRaton<SVGSVGElement>) => {
+    if (!onPickPoint || arrastre.current?.movido) return;
+    const p = aSvg(e.clientX, e.clientY, v);
+    const [lon, lat] = projection.invert(p.x, p.y);
+    onPickPoint(+lon.toFixed(6), +lat.toFixed(6));
   };
 
   // Los números de unidad solo se ven con zoom (o en la unidad bajo el cursor o seleccionada).
@@ -272,7 +301,8 @@ export function SusceptibilityMap({
           onPointerMove={alMover}
           onPointerUp={alSoltar}
           onPointerCancel={alSoltar}
-          className={`h-[480px] w-full touch-none select-none sm:h-[600px] ${arrastrando ? "cursor-grabbing" : "cursor-grab"}`}
+          onClick={alHacerClic}
+          className={`h-[480px] w-full touch-none select-none sm:h-[600px] ${arrastrando ? "cursor-grabbing" : onPickPoint ? "cursor-crosshair" : "cursor-grab"}`}
         >
           {/* Cuadrícula topográfica sutil */}
           <defs>
@@ -351,6 +381,30 @@ export function SusceptibilityMap({
                 </g>
               );
             })}
+          {/* Marcadores extra: reportes ciudadanos o punto elegido */}
+          {marcadores.map((m) => {
+            const [x, y] = projection.project([m.lon, m.lat]);
+            const r = (m.resaltado ? 9 : 7) / Math.sqrt(zoom);
+            return (
+              <g
+                key={`m-${m.id}`}
+                className={onSelectMarcador ? "cursor-pointer" : "pointer-events-none"}
+                onClick={(e) => {
+                  if (!onSelectMarcador || arrastre.current?.movido) return;
+                  e.stopPropagation();
+                  onSelectMarcador(m.id);
+                }}
+              >
+                <title>{m.titulo}</title>
+                <path
+                  d={`M ${x} ${y} l ${-r * 0.8} ${-r * 1.6} a ${r} ${r} 0 1 1 ${r * 1.6} 0 Z`}
+                  fill={m.color}
+                  stroke={m.resaltado ? "#0F172A" : "#FFFFFF"}
+                  strokeWidth={2 / Math.sqrt(zoom)}
+                />
+              </g>
+            );
+          })}
         </svg>
       </div>
 

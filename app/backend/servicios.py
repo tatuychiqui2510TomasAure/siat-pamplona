@@ -281,6 +281,11 @@ def entrenar_modelos(algoritmos, semilla: int, balanceo: str, n_particiones: int
     return {"id_tarea": id_tarea, "estado": "completada", "modelos": nuevos}
 
 
+def registrar_modelo(m: dict) -> None:
+    """Agrega a la lista un modelo entrenado afuera (reentrenamiento con reportes ciudadanos)."""
+    _modelos[:] = [x for x in _modelos if x["id"] != m["id"]] + [m]
+
+
 def activar_modelo(id_modelo: int) -> dict:
     """TODO(real): marcar el modelo activo y recalcular PREDICCION para todas las unidades."""
     elegido = next((m for m in _modelos if m["id"] == id_modelo), None)

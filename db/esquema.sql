@@ -21,9 +21,9 @@ EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'Sin permiso para agregar EPSG:9377 a spatial_ref_sys; pídelo a un superusuario.';
 END $$;
 
-DROP TABLE IF EXISTS carga, cluster, prediccion, modelo, etiqueta, unidad_evento, evento_historico,
+DROP TABLE IF EXISTS reporte_ciudadano, carga, cluster, prediccion, modelo, etiqueta, unidad_evento, evento_historico,
     precipitacion, estacion, atributo_ambiental, unidad_analisis, cuenca, usuario CASCADE;
-DROP TYPE IF EXISTS rol_usuario, clase_susceptibilidad, tipo_evento, estado_carga CASCADE;
+DROP TYPE IF EXISTS estado_reporte, rol_usuario, clase_susceptibilidad, tipo_evento, estado_carga CASCADE;
 
 CREATE TYPE rol_usuario AS ENUM ('admin', 'analista', 'consulta');
 CREATE TYPE clase_susceptibilidad AS ENUM ('Baja', 'Media', 'Alta');

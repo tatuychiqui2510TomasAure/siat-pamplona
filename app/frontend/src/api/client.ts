@@ -10,7 +10,11 @@ import type {
   EntrenamientoOut,
   FichaUnidad,
   ImportanciaVariable,
+  ListaReportes,
   LoginIn,
+  ReentrenamientoOut,
+  ReporteCiudadano,
+  ReporteCiudadanoIn,
   MonitoreoOut,
   ParametrosAlerta,
   SimulacionLluviaOut,
@@ -212,6 +216,26 @@ export async function simularLluvia(payload: {
 
 export async function getMonitoreo(forzar = false): Promise<MonitoreoOut> {
   return await request<MonitoreoOut>(`/alerta/monitoreo${forzar ? "?forzar=true" : ""}`);
+}
+
+// --- Reportes ciudadanos ---
+export async function enviarReporteCiudadano(payload: ReporteCiudadanoIn): Promise<ReporteCiudadano> {
+  return await request<ReporteCiudadano>("/reportes-ciudadanos", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export async function getReportesCiudadanos(estado?: string): Promise<ListaReportes> {
+  return await request<ListaReportes>(`/reportes-ciudadanos${estado ? `?estado=${estado}` : ""}`);
+}
+
+export async function revisarReporte(id: number, aprobar: boolean, nota?: string): Promise<ReporteCiudadano> {
+  return await request<ReporteCiudadano>(`/reportes-ciudadanos/${id}/${aprobar ? "aprobar" : "rechazar"}`, {
+    method: "POST",
+    body: JSON.stringify({ nota: nota || null }),
+  });
+}
+
+export async function reentrenarConReportes(): Promise<ReentrenamientoOut> {
+  return await request<ReentrenamientoOut>("/reportes-ciudadanos/reentrenar", { method: "POST" });
 }
 
 // --- Agrupamiento (público) ---

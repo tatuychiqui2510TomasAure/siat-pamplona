@@ -378,3 +378,56 @@ export interface MonitoreoOut {
   conteo_alerta_hoy: Record<NivelAlerta, number>;
   unidades: UnidadMonitoreo[];
 }
+
+// --- Reportes ciudadanos ---
+export type TipoReporteCiudadano = "remocion" | "avenida" | "creciente";
+export type EstadoReporte = "pendiente_revision" | "aprobado" | "rechazado";
+
+export interface ReporteCiudadanoIn {
+  tipo: TipoReporteCiudadano;
+  fecha_evento: string;
+  lat: number;
+  lon: number;
+  descripcion?: string | null;
+  contacto?: string | null;
+}
+
+export interface CruceReporte {
+  unidad: { codigo: string; clase_predicha: Clase; atributos: Record<string, number | string> };
+  lluvia: (EvaluacionLluvia & { fuente: string }) | null;
+  nota?: string;
+}
+
+export interface ReporteCiudadano {
+  id: number;
+  tipo: TipoReporteCiudadano;
+  fecha_evento: string;
+  descripcion: string | null;
+  contacto?: string | null;
+  lat: number;
+  lon: number;
+  unidad_id: number;
+  estado: EstadoReporte;
+  cruce: CruceReporte | null;
+  fecha_reporte: string;
+  fecha_revision: string | null;
+  nota_revision: string | null;
+  evento_id: number | null;
+  etiqueta_unidad?: Clase | null;
+}
+
+export interface ListaReportes {
+  conteo: Record<EstadoReporte, number>;
+  reportes: ReporteCiudadano[];
+}
+
+export interface ReentrenamientoOut {
+  version: string;
+  id_modelo: number;
+  reportes_incluidos: number;
+  etiquetas: Record<Clase, number>;
+  f1_macro: number;
+  auc: number | null;
+  recall_alta: number;
+  modelo_base: { version: string; f1_macro: number; auc: number };
+}
