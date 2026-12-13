@@ -10,6 +10,8 @@ matplotlib
 seaborn
 joblib
 fastapi
+langchain>=1.0
+langchain-google-genai
 uvicorn
 pydantic
 pyjwt

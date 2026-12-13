@@ -53,3 +53,5 @@ dependencies:
   - pip:
       - psycopg[binary]  # base de datos (db/cargar_datos.py)
       - tensorflow  # modelos temporales RNN/LSTM (cuaderno 04)
+      - langchain>=1.0  # asistente (app/backend/asistente.py)
+      - langchain-google-genai  # Gemini

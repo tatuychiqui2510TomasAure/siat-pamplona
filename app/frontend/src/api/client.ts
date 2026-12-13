@@ -243,6 +243,15 @@ export async function reentrenarConReportes(): Promise<ReentrenamientoOut> {
   return await request<ReentrenamientoOut>("/reportes-ciudadanos/reentrenar", { method: "POST" });
 }
 
+// --- Asistente (público) ---
+export async function preguntarAsistente(payload: {
+  pregunta: string;
+  id_unidad: number | null;
+  historial: Array<{ rol: "usuario" | "asistente"; texto: string }>;
+}): Promise<{ respuesta: string; herramientas_usadas: string[] }> {
+  return await request("/asistente", { method: "POST", body: JSON.stringify(payload) });
+}
+
 // --- Agrupamiento (público) ---
 export async function getClusters(): Promise<ClustersOut> {
   try {

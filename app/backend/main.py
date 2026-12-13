@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.backend import config
-from app.backend.rutas import alerta, auth, clusters, datos, estaciones, modelos, prediccion, reportes, reportes_ciudadanos, unidades
+from app.backend.rutas import alerta, asistente, auth, clusters, datos, estaciones, modelos, prediccion, reportes, reportes_ciudadanos, unidades
 
 app = FastAPI(
     title="SIAT-Pamplona API",
@@ -48,5 +48,5 @@ def salud():
     return {"estado": "ok"}
 
 
-for modulo in (auth, alerta, datos, unidades, modelos, prediccion, clusters, reportes, reportes_ciudadanos, estaciones):
+for modulo in (auth, alerta, asistente, datos, unidades, modelos, prediccion, clusters, reportes, reportes_ciudadanos, estaciones):
     app.include_router(modulo.router, prefix="/api")

@@ -14,6 +14,7 @@ import {
   setStoredToken,
   subirArchivo,
 } from "./api/client";
+import { Asistente } from "./components/Asistente";
 import { Sidebar, type ViewId } from "./components/Sidebar";
 import { DatosPage } from "./pages/DatosPage";
 import { FichaUnidadPage } from "./pages/FichaUnidadPage";
@@ -221,6 +222,7 @@ export function App() {
           />
         )}
       </div>
+      <Asistente idUnidad={selectedUnidadId} />
     </div>
   );
 }
