@@ -112,6 +112,10 @@ def cargar(url=None):
                         "VALUES (%s,%s,%s,%s, ST_GeomFromText(%s, %s))",
                         (TIPO[e["tipo_evento"]], fecha, e.get("fuente") or "SIT-NORTE",
                          e.get("nombre_evento") or e.get("descripcion_evento"), e.geometry.wkt, CRS))
+        # Centroides en WGS84 (una vez), para el modo Monitoreo (Open-Meteo)
+        cur.execute("UPDATE unidad_analisis SET centroide_lat = ST_Y(c), centroide_lon = ST_X(c) "
+                    "FROM (SELECT id AS uid, ST_Transform(ST_Centroid(geom), 4326) AS c FROM unidad_analisis) t "
+                    "WHERE id = t.uid")
         # Relación unidad-evento por ubicación (PostGIS)
         cur.execute("INSERT INTO unidad_evento SELECT u.id, e.id FROM unidad_analisis u "
                     "JOIN evento_historico e ON ST_Within(e.geom, u.geom)")

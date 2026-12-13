@@ -11,6 +11,9 @@ import type {
   FichaUnidad,
   ImportanciaVariable,
   LoginIn,
+  MonitoreoOut,
+  ParametrosAlerta,
+  SimulacionLluviaOut,
   ModeloOut,
   SeriePrecipitacion,
   SimulacionIn,
@@ -189,6 +192,26 @@ export async function simularEscenario(payload: SimulacionIn): Promise<Simulacio
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+// --- Alerta por lluvia (público) ---
+export async function getParametrosAlerta(): Promise<ParametrosAlerta> {
+  return await request<ParametrosAlerta>("/alerta/parametros");
+}
+
+export async function simularLluvia(payload: {
+  lluvia_24h_mm: number;
+  lluvia_30d_mm: number;
+  clase_susceptibilidad?: string | null;
+}): Promise<SimulacionLluviaOut> {
+  return await request<SimulacionLluviaOut>("/alerta/simular", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getMonitoreo(forzar = false): Promise<MonitoreoOut> {
+  return await request<MonitoreoOut>(`/alerta/monitoreo${forzar ? "?forzar=true" : ""}`);
 }
 
 // --- Agrupamiento (público) ---

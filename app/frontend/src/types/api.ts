@@ -310,3 +310,71 @@ export interface SeriePrecipitacion {
 }
 
 export type TipoReporte = "pdf" | "csv" | "geojson";
+// --- Alerta por lluvia (el "cuándo") ---
+export type NivelAlerta = "Verde" | "Amarillo" | "Naranja" | "Rojo";
+
+export interface RangoLluvia {
+  min: number;
+  max: number;
+  p99: number;
+  maximo_registrado: number;
+  promedio?: number;
+  promedio_dia_lluvioso?: number;
+  fecha_maximo?: string;
+}
+
+export interface ParametrosAlerta {
+  fuente: string;
+  rangos: { lluvia_24h_mm: RangoLluvia; lluvia_30d_mm: RangoLluvia };
+  umbrales: Record<"Amarillo" | "Naranja" | "Rojo", number>;
+  eventos_sobre_umbral: Record<"Amarillo" | "Naranja" | "Rojo", number>;
+  niveles: NivelAlerta[];
+  matriz: Record<Clase, NivelAlerta[]>;
+}
+
+export interface EvaluacionLluvia {
+  fecha: string;
+  probabilidad: number;
+  nivel: NivelAlerta;
+  lluvia_24h_mm: number;
+  lluvia_72h_mm: number;
+  lluvia_30d_mm: number;
+  humedad_suelo_estimada: number;
+}
+
+export interface SimulacionLluviaOut {
+  lluvia: EvaluacionLluvia;
+  alerta_final: NivelAlerta | null;
+}
+
+export interface DiaPronostico {
+  fecha: string;
+  lluvia_mm: number;
+  nivel_lluvia: NivelAlerta;
+  alerta: NivelAlerta;
+}
+
+export interface UnidadMonitoreo {
+  id_unidad: number;
+  codigo: string;
+  lat: number;
+  lon: number;
+  clase_susceptibilidad: Clase;
+  lluvia_24h_mm: number;
+  lluvia_72h_mm: number;
+  lluvia_30d_mm: number;
+  nivel_lluvia: NivelAlerta;
+  alerta: NivelAlerta;
+  peor_alerta_7d: NivelAlerta;
+  fecha_peor: string;
+  pronostico: DiaPronostico[];
+}
+
+export interface MonitoreoOut {
+  fuente: string;
+  centroides: string;
+  actualizado: string;
+  fecha: string;
+  conteo_alerta_hoy: Record<NivelAlerta, number>;
+  unidades: UnidadMonitoreo[];
+}

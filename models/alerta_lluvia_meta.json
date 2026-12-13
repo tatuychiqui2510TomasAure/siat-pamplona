@@ -1,0 +1,60 @@
+{
+  "fuente": "IDEAM ISER Pamplona 16015020 + NASA POWER, 1981-01-01 a 2026-11-30",
+  "dias": 16770,
+  "dias_con_evento": 89,
+  "umbrales": {
+    "Amarillo": 0.616,
+    "Naranja": 0.8076,
+    "Rojo": 0.9137
+  },
+  "eventos_sobre_umbral": {
+    "Amarillo": 0.483,
+    "Naranja": 0.326,
+    "Rojo": 0.146
+  },
+  "humedad": {
+    "humedad_suelo_sup": {
+      "coef": [
+        7.7e-05,
+        0.000313,
+        0.025268,
+        -0.035508,
+        -0.004214
+      ],
+      "intercepto": 0.58491,
+      "r2": 0.182,
+      "min": 0.19,
+      "max": 0.99
+    },
+    "humedad_suelo_raiz": {
+      "coef": [
+        -0.000115,
+        0.000416,
+        0.014139,
+        -0.034373,
+        -0.004758
+      ],
+      "intercepto": 0.637998,
+      "r2": 0.219,
+      "min": 0.54,
+      "max": 0.99
+    }
+  },
+  "rangos": {
+    "lluvia_24h_mm": {
+      "min": 0.0,
+      "max": 77.0,
+      "promedio_dia_lluvioso": 5.0,
+      "p99": 29.1,
+      "maximo_registrado": 76.2,
+      "fecha_maximo": "2014-05-12"
+    },
+    "lluvia_30d_mm": {
+      "min": 0.0,
+      "max": 465.0,
+      "promedio": 78.4,
+      "p99": 261.3,
+      "maximo_registrado": 464.8
+    }
+  }
+}

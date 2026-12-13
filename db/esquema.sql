@@ -64,6 +64,8 @@ CREATE TABLE unidad_analisis (
     coef_torrencialidad  numeric(10, 4),
     long_cauce_km        numeric(10, 4),
     tc_kirpich_min       numeric(10, 4),
+    centroide_lat        numeric(9, 6),           -- WGS84, para consultar el clima (Open-Meteo)
+    centroide_lon        numeric(9, 6),
     geom                 geometry(MultiPolygon, 9377) NOT NULL
 );
 CREATE INDEX unidad_geom_gist ON unidad_analisis USING gist (geom);
