@@ -1,0 +1,95 @@
+=====================================================================
+  SIAT-Pamplona: comandos para correr el proyecto (Windows, PowerShell)
+=====================================================================
+
+Se usan DOS ventanas de PowerShell: una para la API y otra para la página.
+Copia cada bloque completo, pégalo y oprime Enter.
+La base de datos PostgreSQL arranca sola con Windows; no hay que hacer nada.
+
+
+---------------------------------------------------------------------
+VENTANA 1: la API (backend). Déjala abierta mientras usas el sistema.
+---------------------------------------------------------------------
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
+$env:SIAT_MODO_DEMO = "0"
+$env:PYTHONIOENCODING = "utf-8"
+& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m uvicorn app.backend.main:app --port 8000
+
+  Está lista cuando sale: "Application startup complete".
+  Documentación de la API: http://localhost:8000/docs
+
+
+---------------------------------------------------------------------
+VENTANA 2: la página (frontend). También déjala abierta.
+---------------------------------------------------------------------
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona\app\frontend"
+npm run dev
+
+  Luego abre en el navegador: http://localhost:5173
+
+  Para entrar como analista (Revisión de reportes, activar modelos):
+  usa las cuentas de prueba que están en app\backend\datos_demo.py
+
+
+---------------------------------------------------------------------
+PARA APAGAR
+---------------------------------------------------------------------
+
+  En cada ventana oprime Ctrl + C.
+
+
+=====================================================================
+  Comandos que solo se usan de vez en cuando
+=====================================================================
+
+--- Bajar los últimos cambios de GitHub (rama develop) ---
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
+git checkout develop
+git pull
+
+
+--- Instalar lo de la página (solo la primera vez o si cambia package.json) ---
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona\app\frontend"
+npm install
+
+
+--- Volver a cargar la base de datos desde cero (borra y recrea las tablas) ---
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
+& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m db.cargar_datos
+
+
+--- Correr las pruebas automáticas (deben salir 109 passed, 1 skipped) ---
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
+$env:PYTHONIOENCODING = "utf-8"
+$env:SIAT_MODO_DEMO = "1"
+& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m pytest -q
+
+
+--- Abrir los cuadernos de Jupyter ---
+
+cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
+& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m jupyter lab notebooks
+
+
+=====================================================================
+  Si algo falla
+=====================================================================
+
+- "Address already in use" o "puerto 8000 ocupado": ya hay una API abierta.
+  Ciérrala con Ctrl + C en su ventana, o reinicia el computador.
+
+- La página abre pero sale vacía o con error: revisa que la VENTANA 1 siga abierta.
+
+- El asistente no responde: revisa que el archivo .env tenga GOOGLE_API_KEY=...
+  Si Gemini está saturado puede tardar hasta un minuto.
+
+- "Traer eventos de Ambee" falla: revisa que el archivo .env tenga AMBEE_API_KEY=...
+
+- El archivo .env (con las llaves) está en la carpeta siat-pamplona.
+  NUNCA lo subas a GitHub ni lo compartas.
