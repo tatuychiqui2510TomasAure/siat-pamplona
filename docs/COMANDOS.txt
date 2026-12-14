@@ -41,43 +41,6 @@ PARA APAGAR
 
 
 =====================================================================
-  Comandos que solo se usan de vez en cuando
-=====================================================================
-
---- Bajar los últimos cambios de GitHub (rama develop) ---
-
-cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
-git checkout develop
-git pull
-
-
---- Instalar lo de la página (solo la primera vez o si cambia package.json) ---
-
-cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona\app\frontend"
-npm install
-
-
---- Volver a cargar la base de datos desde cero (borra y recrea las tablas) ---
-
-cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
-& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m db.cargar_datos
-
-
---- Correr las pruebas automáticas (deben salir 109 passed, 1 skipped) ---
-
-cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
-$env:PYTHONIOENCODING = "utf-8"
-$env:SIAT_MODO_DEMO = "1"
-& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m pytest -q
-
-
---- Abrir los cuadernos de Jupyter ---
-
-cd "C:\Users\MI PC G18\Desktop\Universidad 2026-2\Sistemas inteligentes\Desarrollo proyecto\siat-pamplona"
-& "C:\Users\MI PC G18\miniconda3\envs\siat-pamplona\python.exe" -m jupyter lab notebooks
-
-
-=====================================================================
   Si algo falla
 =====================================================================
 

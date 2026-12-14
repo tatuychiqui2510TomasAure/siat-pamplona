@@ -8,6 +8,7 @@ import {
   simularLluvia,
 } from "../api/client";
 import { RISK_STYLES, RiskBadge } from "../components/RiskBadge";
+import { SignificadoNiveles } from "../components/SignificadoNiveles";
 import { SusceptibilityMap } from "../components/SusceptibilityMap";
 import { TopBar } from "../components/TopBar";
 import type {
@@ -361,6 +362,8 @@ function ModoSimulacion({
           )}
         </section>
 
+        <SignificadoNiveles compacto />
+
         {serieLluvia && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-bento">
             <div className="flex items-center gap-2">
@@ -647,6 +650,8 @@ function ModoMonitoreo({ unidades }: { unidades: ColeccionUnidades }) {
           </div>
         </section>
       )}
+
+      {datos && <SignificadoNiveles />}
 
       {datos && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

@@ -264,6 +264,7 @@ export function SusceptibilityMap({
           </div>
         ) : mode !== "clusters" ? (
           <div className="flex flex-wrap items-center gap-3">
+            <span className="font-semibold text-slate-500">Susceptibilidad (qué tan propensa es la zona):</span>
             {(["Baja", "Media", "Alta"] as const).map((c) => (
               <span key={c} className="inline-flex items-center gap-1.5 font-medium text-slate-700">
                 <span
