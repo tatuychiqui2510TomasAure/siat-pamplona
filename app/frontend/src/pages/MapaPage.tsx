@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Download, FileDown, Filter, Layers, MapPin, ShieldAlert } from "lucide-react";
 import { descargarReporte } from "../api/client";
 import { RISK_STYLES, RiskBadge } from "../components/RiskBadge";
-import { type MapMode, SusceptibilityMap } from "../components/SusceptibilityMap";
+import { CLUSTER_COLORS, type MapMode, SusceptibilityMap } from "../components/SusceptibilityMap";
 import { TopBar } from "../components/TopBar";
 import type { Clase, ClustersOut, ColeccionEventos, ColeccionUnidades } from "../types/api";
 
@@ -165,7 +165,7 @@ export function MapaPage({ unidades, eventos, clusters, onOpenMenu, onOpenFicha 
           </div>
         </section>
 
-        {/* Mapa + Tabla de prioridad */}
+        {/* Mapa + significado de colores */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <SusceptibilityMap
@@ -183,65 +183,170 @@ export function MapaPage({ unidades, eventos, clusters, onOpenMenu, onOpenFicha 
             />
           </div>
 
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-bento lg:col-span-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Prioridad por probabilidad de clase Alta
-                </h3>
-                <p className="text-xs text-slate-500">Clic en una fila para abrir su ficha SHAP</p>
-              </div>
-              <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1">
-                <Filter className="h-3 w-3 text-slate-400" />
-                <select
-                  value={filterClase}
-                  onChange={(e) => setFilterClase(e.target.value as Clase | "Todas")}
-                  className="bg-transparent text-xs font-semibold text-slate-700 outline-none"
-                >
-                  <option value="Todas">Todas las clases</option>
-                  <option value="Alta">Solo Alta</option>
-                  <option value="Media">Solo Media</option>
-                  <option value="Baja">Solo Baja</option>
-                </select>
-              </div>
-            </div>
+          <aside className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-bento lg:col-span-4">
+            <SignificadoColores mode={mode} clusters={clusters} unidades={unidades} />
+          </aside>
+        </section>
 
-            <div className="flex-1 divide-y divide-slate-100 overflow-y-auto">
-              {sortedFeatures.map((f) => {
-                const p = f.properties;
-                const pct = Math.round(p.prob_alta * 100);
-                const style = RISK_STYLES[p.clase_predicha];
-                return (
-                  <button
-                    key={f.id}
-                    onClick={() => onOpenFicha(f.id)}
-                    onMouseEnter={() => setSelectedId(f.id)}
-                    className="grid w-full grid-cols-12 items-center gap-2 py-2.5 text-left transition hover:bg-slate-50"
-                  >
-                    <div className="col-span-5 truncate pr-1">
-                      <p className="truncate text-xs font-bold text-slate-900">{p.nombre}</p>
-                      <p className="text-[10px] text-slate-400">
-                        Manual: {p.clase_manual} ({p.indice_manual.toFixed(2)})
-                      </p>
-                    </div>
-                    <div className="col-span-3">
-                      <RiskBadge clase={p.clase_predicha} />
-                    </div>
-                    <div className="col-span-3">
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                    <div className="col-span-1 text-right text-xs font-extrabold tabular-nums text-slate-800">
-                      {pct}%
-                    </div>
-                  </button>
-                );
-              })}
+        {/* Lista de unidades con su propio desplazamiento */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-bento">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                Unidades ordenadas por probabilidad de clase Alta ({sortedFeatures.length})
+              </h3>
+              <p className="text-xs text-slate-500">
+                Pasa el cursor para resaltarla en el mapa; clic para abrir su ficha con la explicación SHAP.
+              </p>
             </div>
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1">
+              <Filter className="h-3 w-3 text-slate-400" />
+              <select
+                value={filterClase}
+                onChange={(e) => setFilterClase(e.target.value as Clase | "Todas")}
+                className="bg-transparent text-xs font-semibold text-slate-700 outline-none"
+              >
+                <option value="Todas">Todas las clases</option>
+                <option value="Alta">Solo Alta</option>
+                <option value="Media">Solo Media</option>
+                <option value="Baja">Solo Baja</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="col-span-3">Unidad</span>
+            <span className="col-span-3">Método manual</span>
+            <span className="col-span-2">Modelo</span>
+            <span className="col-span-4">Probabilidad de Alta</span>
+          </div>
+          <div className="max-h-[360px] divide-y divide-slate-100 overflow-y-auto pr-1">
+            {sortedFeatures.map((f) => {
+              const p = f.properties;
+              const pct = Math.round(p.prob_alta * 100);
+              const style = RISK_STYLES[p.clase_predicha];
+              return (
+                <button
+                  key={f.id}
+                  onClick={() => onOpenFicha(f.id)}
+                  onMouseEnter={() => setSelectedId(f.id)}
+                  className={`grid w-full grid-cols-12 items-center gap-2 py-2 text-left transition hover:bg-slate-50 ${
+                    selectedId === f.id ? "bg-slate-50" : ""
+                  }`}
+                >
+                  <p className="col-span-3 truncate text-xs font-bold text-slate-900">{p.nombre}</p>
+                  <p className="col-span-3 text-xs text-slate-500">
+                    {p.clase_manual} ({p.indice_manual.toFixed(2)})
+                  </p>
+                  <div className="col-span-2">
+                    <RiskBadge clase={p.clase_predicha} />
+                  </div>
+                  <div className="col-span-4 flex items-center gap-2">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="w-10 text-right text-xs font-extrabold tabular-nums text-slate-800">{pct}%</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </section>
       </main>
     </div>
+  );
+}
+const SIGNIFICADO_CLASE: Record<Clase, string> = {
+  Baja: "Terreno poco propenso: casi sin eventos parecidos registrados. Revisión de rutina.",
+  Media: "Terreno con algunas condiciones de riesgo. Vigilar cuando llueva fuerte.",
+  Alta: "Terreno muy parecido a donde ya hubo varios eventos. Prioridad para visitas y obras.",
+};
+
+function SignificadoColores({
+  mode,
+  clusters,
+  unidades,
+}: {
+  mode: MapMode;
+  clusters: ClustersOut | null;
+  unidades: ColeccionUnidades;
+}) {
+  const cuenta = (campo: "clase_predicha" | "clase_manual", c: Clase) =>
+    unidades.features.filter((f) => f.properties[campo] === c).length;
+
+  if (mode === "clusters") {
+    const anomalias = clusters?.unidades.filter((u) => u.es_anomalia).length ?? 0;
+    return (
+      <>
+        <div>
+          <h3 className="text-sm font-bold text-slate-900">Qué es el grupo k-means</h3>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+            Aprendizaje no supervisado: el algoritmo junta las unidades que se parecen en su terreno (pendiente, forma,
+            área, drenaje) sin mirar los eventos. Sirve para ver qué tipos de terreno hay y si el riesgo se concentra en
+            alguno.
+          </p>
+        </div>
+        <div className="space-y-2">
+          {clusters?.grupos.map((g) => (
+            <div key={g.grupo} className="rounded-xl border border-slate-200 p-3">
+              <p className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                <span
+                  className="h-3 w-3 rounded-sm"
+                  style={{ backgroundColor: CLUSTER_COLORS[g.grupo % CLUSTER_COLORS.length] }}
+                />
+                Grupo {g.grupo} · {g.n_unidades} unidades
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Pendiente media {g.pendiente_media.toFixed(0)} %, área media {g.area_media_km2.toFixed(2)} km²,
+                probabilidad media de Alta {Math.round(g.prob_alta_media * 100)} %.
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="flex items-start gap-2 text-xs text-slate-600">
+          <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-amber-600 bg-amber-100 text-[10px] font-black text-amber-800">
+            !
+          </span>
+          Anomalía ({anomalias} unidades): no se parece a ninguno de los grupos. Conviene revisarla en campo.
+        </p>
+        {clusters && (
+          <p className="text-[11px] text-slate-400">
+            k = {clusters.k}, silueta {clusters.silueta.toFixed(2).replace(".", ",")} (separación moderada).
+          </p>
+        )}
+      </>
+    );
+  }
+
+  const manual = mode === "manual";
+  const campo = manual ? "clase_manual" : "clase_predicha";
+  return (
+    <>
+      <div>
+        <h3 className="text-sm font-bold text-slate-900">
+          {manual ? "Qué es el método manual" : "Qué significan los colores"}
+        </h3>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          {manual
+            ? "Es el método del estudio anterior: cada parámetro morfométrico se califica de 1 a 3 y se multiplica por un peso puesto a criterio del experto. Casi todas las unidades quedan en Media, por eso no sirve para priorizar."
+            : "Susceptibilidad que predice el modelo (Random Forest): qué tan propensa es la zona a avenidas torrenciales y derrumbes por su terreno, cobertura y exposición. No es la alerta del día; esa está en Simulador › Monitoreo."}
+        </p>
+      </div>
+      <div className="space-y-2">
+        {(["Alta", "Media", "Baja"] as const).map((c) => (
+          <div key={c} className={`rounded-xl border p-3 ${RISK_STYLES[c].border} ${RISK_STYLES[c].bg}`}>
+            <p className={`flex items-center gap-2 text-xs font-bold ${RISK_STYLES[c].text}`}>
+              <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: RISK_STYLES[c].fill }} />
+              {c} · {cuenta(campo, c)} unidades
+            </p>
+            <p className="mt-1 text-xs text-slate-700">{SIGNIFICADO_CLASE[c]}</p>
+          </div>
+        ))}
+      </div>
+      <p className="flex items-center gap-2 text-xs text-slate-600">
+        <span className="h-3 w-3 rounded-full border-2 border-white bg-slate-900 shadow" />
+        Punto negro: evento histórico registrado (SIT-NORTE, SGC, Alcaldía).
+      </p>
+    </>
   );
 }

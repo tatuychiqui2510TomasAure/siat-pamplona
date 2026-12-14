@@ -51,7 +51,7 @@ interface Vista {
 const ZOOM_MAX = 8;
 const ZOOM_ETIQUETAS = 2.2;
 
-const CLUSTER_COLORS = ["#DC2626", "#D97706", "#0D9488", "#2563EB", "#7C3AED"];
+export const CLUSTER_COLORS = ["#DC2626", "#D97706", "#0D9488", "#2563EB", "#7C3AED"];
 
 export function SusceptibilityMap({
   unidades,
