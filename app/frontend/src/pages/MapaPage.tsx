@@ -307,7 +307,7 @@ function SignificadoColores({
           <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-amber-600 bg-amber-100 text-[10px] font-black text-amber-800">
             !
           </span>
-          Anomalía ({anomalias} unidades): no se parece a ninguno de los grupos. Conviene revisarla en campo.
+          Anomalía ({anomalias} unidades): está en el grupo de terreno menos empinado pero sí tuvo eventos. Su terreno parece tranquilo y aun así pasó algo, por eso conviene revisarla en campo.
         </p>
         {clusters && (
           <p className="text-[11px] text-slate-400">
